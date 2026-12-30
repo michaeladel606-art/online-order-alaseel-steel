@@ -1,12 +1,17 @@
+
 {
   "version": 2,
   "name": "alasil-steel-order",
   "cleanUrls": true,
+  "outputDirectory": ".",
   "headers": [
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
       ]
     }
   ]
