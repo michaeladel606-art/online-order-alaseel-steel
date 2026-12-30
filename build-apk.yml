@@ -25,6 +25,13 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+      
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare web files
+        run: |
+        mkdir -p www
+         cp -r index.html *.css *.js *.json *.png *.jpg *.jpeg *.svg *.webp *.ico www/ 2>/dev/null || true
 
       - name: Add Android platform and sync
         run: |
