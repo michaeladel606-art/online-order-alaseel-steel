@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صفحة اختبار التطبيق - شركة الاصيل والفرج ستيل</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      background: #1e293b;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .toolbar button {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .toolbar button:hover { background: #115e59; }
+    .phone-frame {
+      width: 390px;
+      height: 800px;
+      background: #000;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+      border: 3px solid #475569;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+    .phone-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 26px;
+      background: #fff;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>📱 معاينة التطبيق قبل الرفع:</strong>
+    <button onclick="setSize(390, 800)">موبايل (390×800)</button>
+    <button onclick="setSize(360, 740)">أندرويد صغير (360×740)</button>
+    <button onclick="setSize(768, 900)">تابلت (768×900)</button>
+    <button onclick="window.open('www/index.html', '_blank')">فتح بملء الشاشة</button>
+  </div>
+  <div class="phone-frame" id="frame">
+    <iframe src="www/index.html" title="معاينة التطبيق"></iframe>
+  </div>
+  <p class="hint">ضبط الإعدادات (اسم الشركة، الأصناف، أرقام التليفونات) يتم من زر الإعدادات داخل التطبيق ويُحفظ محليًا.</p>
+  <script>
+    function setSize(w, h) {
+      const f = document.getElementById('frame');
+      f.style.width = w + 'px';
+      f.style.height = h + 'px';
+    }
+  </script>
+</body>
+</html>
