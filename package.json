@@ -1,7 +1,8 @@
+
 {
   "name": "alasil-steel-order-app",
   "version": "1.0.0",
-  "description": "تطبيق طلب أوردر - شركة الاصيل والفرج ستيل",
+  "description": "تطبيق طلب أوردر - شركة الأصيل والفرج ستيل",
   "scripts": {
     "build": "echo 'Static web app ready in www/'",
     "cap:init": "npx cap add android",
