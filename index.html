@@ -2949,7 +2949,7 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
     init();
   }
 
-  function saveSettings() {
+ async function saveSettings() {
     const comp = document.getElementById("cfgCompany").value.trim();
     let ph = document.getElementById("cfgPhone").value.trim().replace(/[^0-9]/g, "");
     const pw = document.getElementById("cfgPass").value.trim();
