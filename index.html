@@ -2868,6 +2868,25 @@
   }
 });
 
+  let adminTapCount = 0;
+let adminTapTimer;
+
+document.getElementById("headerCompanyName").addEventListener("click", function() {
+  adminTapCount++;
+
+  clearTimeout(adminTapTimer);
+
+  adminTapTimer = setTimeout(function() {
+    adminTapCount = 0;
+  }, 2000);
+
+  if (adminTapCount >= 3) {
+    adminTapCount = 0;
+    clearTimeout(adminTapTimer);
+    openAdmin();
+  }
+});
+
   function closeAdmin() {
     document.getElementById("adminModal").classList.remove("open");
     init();
