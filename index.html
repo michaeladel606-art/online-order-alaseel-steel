@@ -1737,24 +1737,27 @@ async function saveCloudConfig(sharedConfig, password) {
     _cloudUpdatedAt: Date.now()
   };
 
-  await fetch(CLOUD_CONFIG_URL, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify({
+  const body = new URLSearchParams({
+    payload: JSON.stringify({
       password: password,
       config: payloadConfig
     })
   });
 
+  await fetch(CLOUD_CONFIG_URL, {
+    method: "POST",
+    mode: "no-cors",
+    body: body
+  });
+
   const saved = await readCloudConfig();
 
   if (saved._cloudUpdatedAt !== payloadConfig._cloudUpdatedAt) {
-    throw new Error("لم يتم تأكيد الحفظ المركزي");
+    throw new Error("فشل تأكيد الحفظ");
   }
 
   return saved;
 }
-
   let config = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG)) || { ...DEFAULT_CONFIG };
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY_ITEMS)) || JSON.parse(JSON.stringify(DEFAULT_ITEMS));
   let cart = [];
