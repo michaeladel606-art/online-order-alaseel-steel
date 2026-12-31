@@ -2966,12 +2966,40 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
       }
     }
     const updatedSocial = {};
-    SOCIAL_DEFS.forEach(d => { const el = document.getElementById(d.id); updatedSocial[d.key] = el ? el.value.trim() : ""; });
-    config = { ...config, companyName: comp, whatsappPhone: ph, adminPass: pw, sheetUrl: sUrl, companyPhones: enteredPhones, branchMaps, socialLinks: updatedSocial };
-    localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
-    alert("تم حفظ الإعدادات");
-    init();
-  }
+SOCIAL_DEFS.forEach(d => {
+  const el = document.getElementById(d.id);
+  updatedSocial[d.key] = el ? el.value.trim() : "";
+});
+
+config = {
+  ...config,
+  companyName: comp,
+  whatsappPhone: ph,
+  adminPass: pw,
+  sheetUrl: sUrl,
+  companyPhones: enteredPhones,
+  branchMaps,
+  socialLinks: updatedSocial
+};
+
+const cloudPassword = prompt("أدخل كلمة مرور الحفظ المركزي");
+if (!cloudPassword) return;
+
+const sharedConfig = { ...config };
+delete sharedConfig.adminPass;
+
+try {
+  const saved = await saveCloudConfig(sharedConfig, cloudPassword);
+  config = { ...config, ...saved };
+
+  localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
+
+  alert("تم حفظ إعدادات الشركة مركزيًا بنجاح");
+  init();
+
+} catch (error) {
+  alert("تعذر الحفظ المركزي: " + error.message);
+}
 
   function renderAdminTable() {
     const q = document.getElementById("adminSearch").value.trim().toLowerCase();
