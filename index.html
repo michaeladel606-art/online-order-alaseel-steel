@@ -3076,8 +3076,24 @@ try {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+(async function() {
+  try {
+    const cloudConfig = await readCloudConfig();
+
+    if (cloudConfig && Object.keys(cloudConfig).length > 0) {
+      config = { ...config, ...cloudConfig };
+      localStorage.setItem(
+        STORAGE_KEY_CFG,
+        JSON.stringify(config)
+      );
+    }
+  } catch (error) {
+    console.warn("تعذر تحميل إعدادات الشركة المشتركة", error);
+  }
+
   init();
-</script>
+})();
+   </script>
 
 
 
