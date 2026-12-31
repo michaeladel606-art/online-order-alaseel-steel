@@ -2857,6 +2857,16 @@
     document.getElementById("adminModal").classList.add("open");
     renderAdminTable();
   }
+  document.addEventListener("keydown", function(event) {
+  if (
+    event.ctrlKey &&
+    event.shiftKey &&
+    event.key.toLowerCase() === "a"
+  ) {
+    event.preventDefault();
+    openAdmin();
+  }
+});
 
   function closeAdmin() {
     document.getElementById("adminModal").classList.remove("open");
