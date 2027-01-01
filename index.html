@@ -2679,29 +2679,25 @@
 
   function buildWhatsAppMessage(orderItems) {
     const itemsForMessage = Array.isArray(orderItems) ? orderItems : [];
-    const RLM = "\\u200F";
-    const LRI = "\\u2066";
-    const PDI = "\\u2069";
-    const rtlLine = value => RLM + String(value ?? "").trim();
-    const ltrValue = value => LRI + String(value ?? "").trim() + PDI;
+    const clean = value => String(value ?? "").replace(/[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]/g, "").trim();
     const lines = [
-      rtlLine("طلب أوردر من شركة الأصيل والفرج ستيل"),
-      rtlLine("━━━━━━━━━━━━━━━━"),
-      rtlLine("الأصناف المطلوبة:")
+      "طلب أوردر من شركة الأصيل والفرج ستيل",
+      "━━━━━━━━━━━━━━━━",
+      "الأصناف المطلوبة:"
     ];
 
     itemsForMessage.forEach(item => {
-      const itemName = String(item?.name || item?.itemName || "صنف").trim();
-      const quantities = formatCartQuantities(item) || "الكمية غير محددة";
-      lines.push(rtlLine("• " + itemName + "  |  الكمية: " + quantities));
+      const itemName = clean(item?.name || item?.itemName || "صنف");
+      const quantities = clean(formatCartQuantities(item) || "الكمية غير محددة");
+      lines.push("• " + itemName + " | الكمية: " + quantities);
     });
 
     if (!itemsForMessage.length) {
       throw new Error("لم يتم العثور على بنود الطلب. ارجع لقائمة الأصناف وتأكد أن البنود ما زالت مضافة.");
     }
 
-    lines.push(rtlLine("━━━━━━━━━━━━━━━━"), rtlLine("بيانات العميل:"));
-    const value = id => (document.getElementById(id)?.value || "").trim();
+    lines.push("━━━━━━━━━━━━━━━━", "بيانات العميل:");
+    const value = id => clean(document.getElementById(id)?.value || "");
     const customerName = value("custName");
     const customerPhone = getCustomerPhoneDigits(value("custPhone"));
     const extraPhone = getCustomerPhoneDigits(value("custCode"));
@@ -2709,17 +2705,17 @@
     const address = value("custAddress");
     const schedule = value("loadSchedule");
     const rawMap = value("custMapLocation");
-    const mapUrl = normalizeMapUrl(rawMap);
+    const mapUrl = clean(normalizeMapUrl(rawMap));
     const orderDate = value("invDate");
 
-    if (customerName) lines.push(rtlLine("اسم العميل: " + customerName));
-    if (customerPhone) lines.push(rtlLine("رقم الموبايل: " + ltrValue(customerPhone)));
-    if (extraPhone) lines.push(rtlLine("رقم إضافي: " + ltrValue(extraPhone)));
-    if (workshop) lines.push(rtlLine("اسم الورشة: " + workshop));
-    if (address) lines.push(rtlLine("العنوان: " + address));
-    if (schedule) lines.push(rtlLine("موعد التحميل: " + schedule));
-    if (orderDate) lines.push(rtlLine("تاريخ الطلب: " + ltrValue(orderDate)));
-    if (mapUrl) lines.push(rtlLine("موقع العميل: ") + ltrValue(mapUrl));
+    if (customerName) lines.push("اسم العميل: " + customerName);
+    if (customerPhone) lines.push("رقم الموبايل: " + customerPhone);
+    if (extraPhone) lines.push("رقم إضافي: " + extraPhone);
+    if (workshop) lines.push("اسم الورشة: " + workshop);
+    if (address) lines.push("العنوان: " + address);
+    if (schedule) lines.push("موعد التحميل: " + schedule);
+    if (orderDate) lines.push("تاريخ الطلب: " + orderDate);
+    if (mapUrl) lines.push("موقع العميل:", mapUrl);
     return lines.join("\\n");
   }
 
