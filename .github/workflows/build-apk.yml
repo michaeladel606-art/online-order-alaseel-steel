@@ -45,6 +45,25 @@ jobs:
             --exclude='vercel.json' \
             ./ www/
 
+      - name: Remove website-only APK download banner from Android bundle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          s = p.read_text(encoding="utf-8")
+          start = s.find('<section id="android-download-card"')
+          if start < 0:
+              raise SystemExit("Website download banner was not found in www/index.html")
+          end = s.find("</section>", start)
+          if end < 0:
+              raise SystemExit("Website download banner closing tag was not found")
+          s = s[:start] + s[end + len("</section>"): ]
+          p.write_text(s, encoding="utf-8")
+          if 'id="android-download-card"' in p.read_text(encoding="utf-8"):
+              raise SystemExit("Website download banner was not fully removed")
+          print("Website download banner removed from Android bundle only.")
+          PY
+
       - name: Add Android platform
         run: npx cap add android
       - name: Enable Android customer location permission
@@ -54,7 +73,7 @@ jobs:
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
           marker = "    <application"
-          permissions = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n'
+          permissions = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n'
           if "android.permission.ACCESS_FINE_LOCATION" not in s:
               if marker not in s:
                   raise SystemExit("Could not locate application tag in AndroidManifest.xml")
