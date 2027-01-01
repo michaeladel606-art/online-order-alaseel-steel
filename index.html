@@ -1740,30 +1740,58 @@
   async function saveCloudConfig(sharedConfig, password) {
     const stamp = Date.now().toString() + "-" + Math.floor(Math.random() * 1000000000).toString();
     const payloadConfig = { ...sharedConfig, _cloudUpdatedAt: stamp };
-    const body = new URLSearchParams();
-    body.set("payload", JSON.stringify({ password: password, config: payloadConfig }));
+    const payloadText = JSON.stringify({ password: password, config: payloadConfig });
 
-    // A form-encoded POST is a CORS-safelisted request. Its response is opaque,
-    // so success is confirmed by reading back the unique timestamp via JSONP.
-    await fetch(CLOUD_CONFIG_URL, {
-      method: "POST",
-      mode: "no-cors",
-      cache: "no-store",
-      body: body
-    });
+    // Submit a real browser form to Apps Script. This avoids fetch/no-cors
+    // redirect handling issues with Google's web-app endpoint.
+    const frameName = "alaseelSaveFrame_" + stamp.replace(/[^A-Za-z0-9_]/g, "_");
+    const iframe = document.createElement("iframe");
+    iframe.name = frameName;
+    iframe.style.display = "none";
+    iframe.setAttribute("aria-hidden", "true");
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = CLOUD_CONFIG_URL;
+    form.target = frameName;
+    form.enctype = "application/x-www-form-urlencoded";
+    form.acceptCharset = "UTF-8";
+    form.style.display = "none";
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "payload";
+    input.value = payloadText;
+    form.appendChild(input);
+
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+    try {
+      form.submit();
+    } catch (submitError) {
+      form.remove();
+      iframe.remove();
+      throw new Error("تعذر إرسال طلب الحفظ إلى Google Apps Script: " + submitError.message);
+    }
+    form.remove();
 
     let lastReadError = null;
-    for (let attempt = 0; attempt < 18; attempt++) {
-      await delay(700);
-      try {
-        const saved = await readCloudConfig();
-        if (saved && saved._cloudUpdatedAt === stamp) return saved;
-      } catch (error) {
-        lastReadError = error;
+    try {
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await delay(900);
+        try {
+          const saved = await readCloudConfig();
+          if (saved && saved._cloudUpdatedAt === stamp) return saved;
+        } catch (error) {
+          lastReadError = error;
+        }
       }
+    } finally {
+      iframe.remove();
     }
+
     throw new Error(
-      "أُرسل طلب الحفظ لكن لم يظهر تأكيده من الشيت. راجع الخلية C1 في ورقة SiteConfig" +
+      "تم إرسال نموذج الحفظ لكن لم يظهر تأكيده من الشيت. إذا كانت C1 فارغة، فتأكد من نشر آخر إصدار من Code.gs على نفس رابط /exec." +
       (lastReadError ? "؛ آخر قراءة: " + lastReadError.message : "")
     );
   }
