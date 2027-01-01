@@ -3757,18 +3757,14 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
     injectScheduleIntoInvoice();
   };
 
-  // اجعل نص واتساب مقتصراً على رقم موبايل العميل ورابط الموقع.
-  window.buildWhatsAppMessage = function() {
-    const phone = (document.getElementById("custPhone")?.value || "").trim();
-    const otherPhone = (document.getElementById("custCode")?.value || "").trim();
-    const rawMap = (document.getElementById("custMapLocation")?.value || "").trim();
-    const map = typeof normalizeMapUrl === "function" ? normalizeMapUrl(rawMap) : rawMap;
-    return [
-      phone ? ("رقم الموبايل: " + phone) : "",
-      otherPhone ? ("رقم موبايل آخر: " + otherPhone) : "",
-      map ? ("الموقع: " + map) : ""
-    ].filter(Boolean).join("\n");
-  };
+  // Preserve the full invoice message builder (items + quantities + customer details).
+  // The previous override discarded orderItems and returned customer details only.
+  const originalBuildWhatsAppMessage = window.buildWhatsAppMessage;
+  if (typeof originalBuildWhatsAppMessage === "function") {
+    window.buildWhatsAppMessage = function(orderItems) {
+      return originalBuildWhatsAppMessage.call(window, orderItems);
+    };
+  }
 
   const origGetWa = window.getSavedWhatsAppNumber;
   window.getSavedWhatsAppNumber = function() {
