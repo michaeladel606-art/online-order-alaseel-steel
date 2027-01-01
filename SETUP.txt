@@ -1,0 +1,22 @@
+Alasil Steel Order - Android release signing
+
+Files:
+- alasil-release.jks: private Android signing keystore. Keep a secure backup.
+- credentials.txt: keystore password, key alias, and key password.
+- ANDROID_KEYSTORE_BASE64.txt: base64 encoding for GitHub Actions secret.
+
+Add these four Repository secrets in GitHub:
+Repository -> Settings -> Secrets and variables -> Actions -> New repository secret
+
+1) ANDROID_KEYSTORE_BASE64
+   Value: paste the entire content of ANDROID_KEYSTORE_BASE64.txt
+2) ANDROID_KEYSTORE_PASSWORD
+   Value: the KEYSTORE_PASSWORD value from credentials.txt
+3) ANDROID_KEY_ALIAS
+   Value: the KEY_ALIAS value from credentials.txt
+4) ANDROID_KEY_PASSWORD
+   Value: the KEY_PASSWORD value from credentials.txt
+
+Never commit the .jks file, base64 text, or passwords to the repository.
+The workflow in .github/workflows/build-apk.yml builds a signed Release APK after these secrets are added.
+Keep at least two secure backups of the .jks and credentials. Losing them prevents signing future updates with this app identity.
