@@ -308,6 +308,20 @@
       justify-content: space-between;
     }
 
+    .product-search-help {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border: 1px solid #dbe5ef;
+      border-radius: 9px;
+      background: #f5f8fc;
+      color: #334155;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      text-align: right;
+    }
+    .product-search-help strong { color: #1e3a5f; }
+    .product-search-help b { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
     .search-box {
       display: flex;
       gap: 8px;
@@ -1414,6 +1428,9 @@
       <button type="button" class="cat-thumb-btn" data-quick="كمر" onclick="quickFilterByProduct('كمر', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACkElEQVR42u3dIW8UQRyG8ZtJPweCb4BDQeqqmyBX1Fc1ODSOoOoRK0mq6xpQuH4DRL9IUSSl9NrZuZ3dmZ3f49pc7i7zPvP+Z/dyud0OAAAAQF+EpV7ocry+t9zTOB9OQrMCCLwNIYLg+xYhCL5vEcJS4Q+nxxKbyHh1U1yCUDJ4oS8nQ64IoUT4gl9HhBwJwpzhC359EaZKEIXfJvvWe+phPBwavuDrbIPUJoglLEQdbTCrAK7z2yI1r5j7ZHZ//S2QIkGc68XQ5iiIObsf2xkF0e7vuwWi3d93C0S7v+8WiJarbwhAgLS5of7bHgP7zgEaQAOAACAACIAOOarljbx6/aa7xb/7fasBQAAYAf/yYTjb7IJ/H79pABAABAABQAAQAAQAAbAKVd4Iqu1miQYAAWAEFKXUR6NzfMxcw8e2GgD9HAJL8fbd++TH/vr5wxkABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAARARXT19fBevvKtAdBeA9T8iyGl3ptfDAEBYAT8x+cvXze74J8+XmgAEAAEAAFAABAABAABsApV3giq7WaJBgABYAQUZcu/yqEBQAAQAAQAAdCGAOfDSXj493h1Y7Ua4nFej/PUACAAJgpgDLRZ/9kC7JsbaIvncowl7ULduz9JAC2w3d2ffQjUAtvY/ckCPGURCeoPP6W9kxvAKNhW9c9yH0ALtFv9f5m8qy/H6/un/j+cHkuikuCntPXkBtj35NqgvfCzGuClJtAG69V9zjntoIPdcxIQYdk5n3tIn+Vk/5IIZCh3uDv06my2S7sUCbDOpd4iAhChreCLCUCENoIvLgAh6gwcAAAA2P0Bp0fXFjlT8xQAAAAASUVORK5CYII=" alt="كمر"><span>كمر</span></button>
       <button type="button" class="cat-thumb-btn" data-quick="كبوسته" onclick="quickFilterByProduct('كبوسته', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC" alt="كبوسته"><span>كبوسته</span></button>
     </div>
+    <div class="product-search-help" role="note" aria-label="طريقة البحث">
+      <strong>طريقة البحث:</strong> اكتب رقم الصنف أو جزءًا من اسمه أو مقاسه؛ مثال: اكتب <b>55</b> للبحث عن مقاس <b>5×5</b>، وللبحث بالاسم اضغط زر <b>حروف</b>.
+    </div>
     <div class="search-box product-search-box" style="position:relative; margin-top:10px;">
       <input type="text" id="searchNameInput" inputmode="numeric" enterkeyhint="search" placeholder="ابحث برقم الصنف أو اسمه أو المقاس..." autocomplete="off" oninput="renderItems()" aria-label="البحث برقم الصنف أو اسمه أو المقاس">
       <button type="button" id="searchKeyboardToggle" class="search-keyboard-toggle" onclick="toggleProductSearchKeyboard()" aria-label="التبديل إلى لوحة الحروف" title="التبديل إلى لوحة الحروف">حروف</button>
@@ -1958,6 +1975,16 @@
     return { itemName: raw, itemSize: "" };
   }
 
+  // Normalize numeric dimensions so 5*5, 5x5, 5×5 and 55 match the same product.
+  function normalizeProductSearch(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/(\d)\s*[x×*]\s*(?=\d)/gi, "$1")
+      .replace(/[\s\/\\._،,:؛()\[\]{}-]+/g, "");
+  }
+
   let stockFilterMode = "all"; // "all" | "available" | "unavailable"
 
   function setStockFilter(mode, btnEl) {
@@ -2000,7 +2027,14 @@
         ? (isPipeProduct(it) || quickAliases.some(alias => catLower.includes(alias) || fullLower.includes(alias)))
         : (catLower.includes(quickTerm) || itemName.toLowerCase().includes(quickTerm) || fullLower.includes(quickTerm)));
       const matchCat = quickTerm ? matchQuick : (!cat || it.cat === cat);
-      const matchName = !qName || itemName.toLowerCase().includes(qName) || fullLower.includes(qName) || String(it.code).includes(qName);
+      const normalizedQuery = normalizeProductSearch(qName);
+      const normalizedItemName = normalizeProductSearch(itemName);
+      const normalizedFullName = normalizeProductSearch(fullLower);
+      const matchName = !qName ||
+        itemName.toLowerCase().includes(qName) ||
+        fullLower.includes(qName) ||
+        (normalizedQuery && (normalizedItemName.includes(normalizedQuery) || normalizedFullName.includes(normalizedQuery))) ||
+        String(it.code).includes(qName);
       const matchSize = !qSize || itemSize.toLowerCase().includes(qSize) || fullLower.includes(qSize);
       const available = isItemAvailable(it);
       const matchStock = stockFilterMode === "all" || (stockFilterMode === "available" && available) || (stockFilterMode === "unavailable" && !available);
