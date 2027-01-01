@@ -2678,17 +2678,38 @@
   }
 
   function buildWhatsAppMessage() {
-    // الرسالة النصية تقتصر على رقم موبايل العميل ورابط الموقع فقط.
-    // تفاصيل العميل والأصناف وباقي بيانات الطلب تظهر داخل صورة الفاتورة.
-    const clientPhone = (document.getElementById("custPhone")?.value || "").trim();
-    const rawMap = (document.getElementById("custMapLocation")?.value || "").trim();
+    const lines = [
+      "طلب أوردر جديد - الأصيل والفرج ستيل",
+      "━━━━━━━━━━━━━━━━━━",
+      "الأصناف والكميات:"
+    ];
+    cart.forEach((item, index) => {
+      const quantities = formatCartQuantities(item) || "الكمية غير محددة";
+      lines.push(`${index + 1}) ${String(item.name || "صنف").trim()}`);
+      lines.push(`   الكمية: ${quantities}`);
+    });
+    lines.push("━━━━━━━━━━━━━━━━━━", "بيانات العميل:");
+    const value = id => (document.getElementById(id)?.value || "").trim();
+    const customerName = value("custName");
+    const customerPhone = getCustomerPhoneDigits(value("custPhone"));
+    const extraPhone = getCustomerPhoneDigits(value("custCode"));
+    const workshop = value("workshopName");
+    const address = value("custAddress");
+    const schedule = value("loadSchedule");
+    const rawMap = value("custMapLocation");
     const mapUrl = normalizeMapUrl(rawMap);
-    const lines = [];
-    if (clientPhone) lines.push(`رقم الموبايل: ${clientPhone}`);
-    if (mapUrl) lines.push(`الموقع: ${mapUrl}`);
-    return lines.join("\\n");
+    const orderDate = value("invDate");
+    if (customerName) lines.push(`اسم العميل: ${customerName}`);
+    if (customerPhone) lines.push(`رقم الموبايل: ${customerPhone}`);
+    if (extraPhone) lines.push(`رقم إضافي: ${extraPhone}`);
+    if (workshop) lines.push(`اسم الورشة: ${workshop}`);
+    if (address) lines.push(`العنوان: ${address}`);
+    if (schedule) lines.push(`موعد التحميل: ${schedule}`);
+    if (orderDate) lines.push(`تاريخ الطلب: ${orderDate}`);
+    if (mapUrl) lines.push(`موقع العميل: ${mapUrl}`);
+    lines.push("━━━━━━━━━━━━━━━━━━", "تم إرسال الطلب من تطبيق الأصيل والفرج ستيل.");
+    return lines.join("\n");
   }
-
   function getSavedWhatsAppNumber() {
     const rawNum = (config && config.whatsappPhone) || DEFAULT_CONFIG.whatsappPhone || "";
     let digits = String(rawNum).replace(/[^0-9]/g, "");
@@ -2753,152 +2774,62 @@
     input.value = getCustomerPhoneDigits(input.value).slice(0, 11);
   }
 
-  function validateClientBeforeSend() {
-    const nameInput = document.getElementById("custName");
-    const phoneInput = document.getElementById("custPhone");
-    const otherPhoneInput = document.getElementById("custCode");
-    const clientName = (nameInput.value || "").trim();
-    const digitsOnly = getCustomerPhoneDigits(phoneInput.value);
-    const otherDigits = getCustomerPhoneDigits(otherPhoneInput?.value || "");
-
-    if (!clientName) {
-      alert("اسم العميل مطلوب ولا يمكن الإرسال بدونه.");
-      nameInput.focus();
-      return false;
-    }
-
-    if (digitsOnly.length !== 11) {
-      alert("رقم موبايل العميل يجب أن يكون 11 رقماً بالضبط.");
-      phoneInput.focus();
-      return false;
-    }
-
-    if (otherDigits && otherDigits.length !== 11) {
-      alert("رقم الموبايل الإضافي يجب أن يكون 11 رقماً بالضبط، أو اتركه فارغاً.");
-      otherPhoneInput.focus();
-      return false;
-    }
-
-    phoneInput.value = digitsOnly;
-    if (otherPhoneInput && otherDigits) otherPhoneInput.value = otherDigits;
-    return true;
-  }
-
-  async function sendInvoiceAsImage() {
+  function validateClientBeforeSen  async function sendInvoiceAsImage() {
     const sendBtn = document.getElementById("sendBtn");
     const noteEl = document.getElementById("statusNote");
-
     if (!Array.isArray(cart) || cart.length === 0) {
-      alert("أضف صنفاً واحداً على الأقل إلى الفاتورة أولاً.");
+      alert("أضف صنفاً واحداً على الأقل إلى الطلب أولاً.");
       return;
     }
     if (!validateClientBeforeSend()) return;
-
     const targetPhone = getSavedWhatsAppNumber();
     if (!targetPhone) {
       alert("من فضلك أضف رقم الواتساب الخاص بالشركة من إعدادات الإدارة أولاً.");
       return;
     }
-    if (typeof html2canvas !== "function") {
-      alert("تعذر تحميل مكتبة إنشاء صورة الفاتورة. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.");
-      return;
-    }
-
-    const msgText = [
-      " طلب أوردر من تطبيق الأصيل والفرج ستيل.",
-      buildWhatsAppMessage()
-    ].filter(Boolean).join("\n");
-    // نص مرافق للصورة عند المشاركة من الهاتف.
-    const shareText = msgText;
+    const msgText = buildWhatsAppMessage();
     const oldText = sendBtn ? sendBtn.innerHTML : "";
-
     if (sendBtn) {
       sendBtn.disabled = true;
       sendBtn.style.opacity = "0.7";
-      sendBtn.innerHTML = "<span>⏳ جاري تجهيز وإرفاق صورة الفاتورة...</span>";
+      sendBtn.innerHTML = "<span>⏳ جاري نسخ نص الطلب...</span>";
     }
-
     try {
       syncInvoice();
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try { await navigator.clipboard.writeText(msgText); copied = true; }
+        catch (clipboardError) { console.warn("Clipboard API unavailable; trying selection copy", clipboardError); }
+      }
+      if (!copied) {
+        const helper = document.createElement("textarea");
+        helper.value = msgText;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        helper.style.pointerEvents = "none";
+        helper.style.left = "-9999px";
+        document.body.appendChild(helper);
+        helper.focus(); helper.select(); helper.setSelectionRange(0, helper.value.length);
+        try { copied = document.execCommand("copy"); } catch (copyError) { console.warn(copyError); }
+        helper.remove();
+      }
+      if (!copied) throw new Error("لم يتمكن الهاتف من نسخ النص. اسمح للتطبيق بالوصول إلى الحافظة ثم حاول مرة أخرى.");
       if (noteEl) {
         noteEl.style.display = "block";
-        noteEl.textContent = "جاري تجهيز صورة الطلب لإرفاقها مع بيانات العميل...";
+        noteEl.textContent = "تم نسخ الطلب بالكامل كنص. الصقه في محادثة واتساب واضغط إرسال.";
       }
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-      const area = document.getElementById("invoiceCaptureArea");
-      if (!area) throw new Error("لم يتم العثور على قالب صورة الطلب.");
-
-      const canvas = await html2canvas(area, {
-        scale: Math.min(window.devicePixelRatio || 2, 2.5),
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        logging: false
-      });
-
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(result => result
-          ? resolve(result)
-          : reject(new Error("فشل إنشاء صورة الطلب.")), "image/png");
-      });
-      const file = new File([blob], "talab.png", {
-        type: "image/png",
-        lastModified: Date.now()
-      });
-
-      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
-      // على الموبايل: افتح قائمة المشاركة الأصلية أولاً، بالصورة ونص الطلب معاً.
-      // يختار العميل WhatsApp ثم محادثة رقم الشركة؛ لا يحتاج إلى نسخ أو لصق.
-      if (isMobileDevice && navigator.share && typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: "فاتورة أوردر - الأصيل والفرج ستيل",
-            text: shareText
-          });
-          if (noteEl) {
-            noteEl.textContent = `اختر WhatsApp من قائمة المشاركة، ثم اختر محادثة رقم الشركة ${targetPhone}. الصورة وبيانات الطلب مرفقتان معاً.`;
-          }
-          return;
-        } catch (shareError) {
-          if (shareError && shareError.name === "AbortError") {
-            if (noteEl) noteEl.textContent = "تم إلغاء المشاركة.";
-            return;
-          }
-          console.warn("Native file sharing unavailable:", shareError);
-        }
-      }
-
-      // على الكمبيوتر فقط: نسخ الصورة والنص معاً للحافظة.
-      let copiedToClipboard = false;
-      if (!isMobileDevice && navigator.clipboard && typeof navigator.clipboard.write === "function" &&
-          typeof window.ClipboardItem === "function") {
-        try {
-          const clipboardItem = new ClipboardItem({
-            "image/png": blob,
-            "text/plain": new Blob([msgText], { type: "text/plain" })
-          });
-          await navigator.clipboard.write([clipboardItem]);
-          copiedToClipboard = true;
-        } catch (clipboardError) {
-          console.warn("Clipboard text + image copy unavailable:", clipboardError);
-        }
-      }
-
-      if (copiedToClipboard) {
-        openWhatsAppChatDirect(targetPhone, msgText);
-        if (noteEl) {
-          noteEl.textContent = "تم نسخ بيانات الطلب وصورة الفاتورة معاً. افتح محادثة الشركة والصق المحتوى لإرساله.";
-        }
-        return;
-      }
-
-      // تنزيل احتياطي فقط للمتصفحات التي لا تدعم مشاركة الملفات على الهاتف أو الكمبيوتر.
-
-      // آخر حل للأجهزة التي لا تدعم مشاركة/نسخ الصور: تنزيل يدوي مع فتح المحادثة.
-      const objectUrl = URL.createObjectURL(blob);
+      openWhatsAppChatDirect(targetPhone, "");
+    } catch (error) {
+      console.error("sendInvoiceAsImage text-only error:", error);
+      const message = error && error.message ? error.message : "خطأ غير معروف";
+      if (noteEl) { noteEl.style.display = "block"; noteEl.textContent = message; }
+      else alert(message);
+    } finally {
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.style.opacity = ""; sendBtn.innerHTML = oldText; }
+    }
+  }
+= URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
       link.download = "talab.png";
