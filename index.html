@@ -4086,4 +4086,39 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
 })();
 </script>
 
+<script id="alaseel-auto-company-refresh">
+(function(){
+  let refreshing=false;
+  let lastFingerprint="";
+  async function refreshSharedCompanyData(){
+    if(refreshing || document.hidden) return;
+    const admin=document.getElementById("adminModal");
+    if(admin && admin.classList.contains("open")) return;
+    if(typeof readCloudConfig!=="function") return;
+    refreshing=true;
+    try{
+      const remote=await readCloudConfig();
+      if(!remote || !Object.keys(remote).length) return;
+      const remoteItems=Array.isArray(remote._sharedItems)?remote._sharedItems:null;
+      const clean={...remote};
+      delete clean._sharedItems; delete clean._cloudUpdatedAt; delete clean.adminPass; delete clean.password;
+      if(clean.sheetUrl && clean.sheetUrl.includes("1FFpG6yiEJ8SSY8TzrlnhDdl9yfpqt6sD2BWHuZC09ko") && typeof DEFAULT_CONFIG!=="undefined") clean.sheetUrl=DEFAULT_CONFIG.sheetUrl;
+      const fingerprint=JSON.stringify({config:clean,items:remoteItems});
+      if(fingerprint===lastFingerprint) return;
+      lastFingerprint=fingerprint;
+      if(typeof config!=="undefined") config={...config,...clean};
+      if(remoteItems && typeof items!=="undefined"){items=remoteItems;sharedItemsLoaded=true;}
+      if(typeof applyBrandingDisplay==="function") applyBrandingDisplay();
+      if(typeof init==="function") init();
+      console.info("تم تحديث بيانات الشركة المشتركة تلقائياً.");
+    }catch(error){console.warn("تعذر تحديث بيانات الشركة تلقائياً حالياً:",error)}
+    finally{refreshing=false}
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    setTimeout(refreshSharedCompanyData,60000);
+    setInterval(refreshSharedCompanyData,60000);
+  });
+  window.addEventListener("focus",function(){setTimeout(refreshSharedCompanyData,1500)});
+})();
+</script>
 </body></html>
