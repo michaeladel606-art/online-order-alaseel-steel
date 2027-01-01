@@ -1545,17 +1545,22 @@
 (function () {
   function hideDownloadInsideNativeApp() {
     try {
-      const cap = window.Capacitor;
-      const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
-      if (isNative) {
+      const host = String(window.location.hostname || "").toLowerCase();
+      const protocol = String(window.location.protocol || "").toLowerCase();
+      const isNativeApp = host === "localhost" || host === "127.0.0.1" ||
+        host === "10.0.2.2" || protocol === "capacitor:";
+      if (isNativeApp) {
         const section = document.getElementById("android-download-card");
-        if (section) section.style.display = "none";
+        if (section) {
+          section.style.setProperty("display", "none", "important");
+          section.setAttribute("aria-hidden", "true");
+        }
       }
     } catch (e) {}
   }
   hideDownloadInsideNativeApp();
   document.addEventListener("DOMContentLoaded", hideDownloadInsideNativeApp);
-  setTimeout(hideDownloadInsideNativeApp, 300);
+  window.addEventListener("load", hideDownloadInsideNativeApp);
 })();
 </script>
 
