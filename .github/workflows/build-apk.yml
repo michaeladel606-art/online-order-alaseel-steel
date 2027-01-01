@@ -47,6 +47,21 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+      - name: Enable Android customer location permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = "    <application"
+          permissions = '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n'
+          if "android.permission.ACCESS_FINE_LOCATION" not in s:
+              if marker not in s:
+                  raise SystemExit("Could not locate application tag in AndroidManifest.xml")
+              s = s.replace(marker, permissions + marker, 1)
+              p.write_text(s)
+          print("Android coarse and fine location permissions are declared.")
+          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
