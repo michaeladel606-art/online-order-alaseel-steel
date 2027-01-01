@@ -1236,7 +1236,14 @@
     #customerDetailsModal .modal { max-width: 680px; }
 
 
-    .product-search-box input { width:100%; min-width:0; }
+    .search-box.product-search-box { flex-direction:row; align-items:stretch; }
+    .product-search-box input { width:100%; min-width:0; flex:1 1 auto; }
+    .search-keyboard-toggle {
+      flex:0 0 auto; min-width:64px; padding:0 12px; border:1px solid var(--border);
+      border-radius:9px; background:#eff6ff; color:var(--primary); font-weight:800;
+      cursor:pointer; min-height:40px; white-space:nowrap;
+    }
+    .search-keyboard-toggle:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
     .search-results { position:absolute; top:calc(100% + 3px); right:0; left:0; z-index:80; max-height:300px; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,.14); padding:5px; }
     .search-result-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px; border-bottom:1px solid #eef2f7; }
     .search-result-row:last-child { border-bottom:0; }
@@ -1408,7 +1415,8 @@
       <button type="button" class="cat-thumb-btn" data-quick="كبوسته" onclick="quickFilterByProduct('كبوسته', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC" alt="كبوسته"><span>كبوسته</span></button>
     </div>
     <div class="search-box product-search-box" style="position:relative; margin-top:10px;">
-      <input type="text" id="searchNameInput" placeholder="ابحث عن صنف أو مقاس..." autocomplete="off" oninput="renderItems()" aria-label="البحث عن صنف">
+      <input type="text" id="searchNameInput" inputmode="numeric" enterkeyhint="search" placeholder="ابحث برقم الصنف أو اسمه أو المقاس..." autocomplete="off" oninput="renderItems()" aria-label="البحث برقم الصنف أو اسمه أو المقاس">
+      <button type="button" id="searchKeyboardToggle" class="search-keyboard-toggle" onclick="toggleProductSearchKeyboard()" aria-label="التبديل إلى لوحة الحروف" title="التبديل إلى لوحة الحروف">حروف</button>
       <div id="searchResults" class="search-results" hidden></div>
     </div>
     <div class="items-toolbar">
@@ -3507,5 +3515,24 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
     const results = document.getElementById("searchResults");
     if (box && results && !box.contains(event.target)) results.hidden = true;
   });
+
+  // Start with the numeric keypad, while allowing an explicit switch to letters.
+  window.toggleProductSearchKeyboard = function() {
+    const input = document.getElementById("searchNameInput");
+    const button = document.getElementById("searchKeyboardToggle");
+    if (!input) return;
+
+    const switchToLetters = input.getAttribute("inputmode") !== "text";
+    const nextMode = switchToLetters ? "text" : "numeric";
+    input.setAttribute("inputmode", nextMode);
+
+    if (button) {
+      button.textContent = switchToLetters ? "أرقام" : "حروف";
+      button.setAttribute("aria-label", switchToLetters ? "التبديل إلى لوحة الأرقام" : "التبديل إلى لوحة الحروف");
+      button.title = switchToLetters ? "التبديل إلى لوحة الأرقام" : "التبديل إلى لوحة الحروف";
+    }
+
+    input.focus();
+  };
 </script>
 </body></html>
