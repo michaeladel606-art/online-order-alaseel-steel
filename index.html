@@ -4038,7 +4038,7 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
       if(fingerprint===lastFingerprint) return;
       lastFingerprint=fingerprint;
       if(typeof config!=="undefined") config={...config,...clean};
-      if(remoteItems && typeof items!=="undefined"){items=remoteItems;sharedItemsLoaded=true;}
+      if(remoteItems && remoteItems.length>0 && remoteItems.some(item=>item && String(item.name||"").trim()) && typeof items!=="undefined"){items=remoteItems.filter(item=>item && String(item.name||"").trim());sharedItemsLoaded=true;}
       if(typeof applyBrandingDisplay==="function") applyBrandingDisplay();
       if(typeof init==="function") init();
       console.info("تم تحديث بيانات الشركة المشتركة تلقائياً.");
