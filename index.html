@@ -550,6 +550,23 @@
       font-weight: 700;
     }
     .sel-row:last-child { margin-bottom: 0; }
+    .cart-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:8px 0; }
+    .cart-toolbar-actions { display:flex; gap:7px; flex-wrap:wrap; }
+    .selected-preview.is-editing { max-height:420px; }
+    .cart-qty-summary { display:flex; gap:5px 10px; flex-wrap:wrap; margin-top:4px; }
+    .cart-qty-summary span { white-space:nowrap; }
+    .cart-edit-fields, .multi-qty-grid { display:grid; grid-template-columns:repeat(5, minmax(65px, 1fr)); gap:7px; width:100%; margin-top:8px; }
+    .cart-edit-field, .multi-qty-field { display:flex; flex-direction:column; gap:3px; font-size:.76rem; color:#475569; font-weight:800; }
+    .cart-edit-field input, .multi-qty-field input { min-width:0; width:100%; padding:6px 4px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:800; }
+    .multi-qty-note { background:#f0fdfa; color:#115e59; border:1px solid #99f6e4; border-radius:8px; padding:8px; margin:8px 0; font-size:.82rem; }
+    .sel-row-editing { display:block; }
+    .sel-row-editing .sel-item-details { font-weight:800; }
+    .sel-row-editing .sel-actions { display:flex; justify-content:flex-end; margin-top:8px; }
+    @media (max-width:640px) {
+      .cart-edit-fields, .multi-qty-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .cart-toolbar { align-items:flex-start; }
+      .selected-preview.is-editing { max-height:520px; }
+    }
     .btn-remove {
       background: #fef2f2;
       color: var(--danger);
@@ -1341,6 +1358,100 @@
     #invoiceCaptureArea .inv-sum-label,
     #invoiceCaptureArea .inv-sum-value { padding: 10px 11px; font-size: 15px; }
 
+
+
+    /* Invoice controls: compact, left-aligned and mobile friendly */
+    .container > .card:nth-child(2) {
+      width: 100%;
+      max-width: 430px;
+      justify-self: end;
+      padding: 11px;
+    }
+    .container > .card:nth-child(2) .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .container > .card:nth-child(2) .form-group input,
+    .container > .card:nth-child(2) .form-group select {
+      min-height: 34px;
+      padding: 5px 7px;
+      font-size: .8rem;
+    }
+    .container > .card:nth-child(2) .btn-whatsapp {
+      width: auto;
+      max-width: 245px;
+      min-height: 38px;
+      margin-inline-start: auto;
+      margin-inline-end: 0;
+      padding: 7px 11px;
+      font-size: .8rem;
+    }
+    #customerDetailsModal .modal {
+      max-width: 520px;
+    }
+    #customerDetailsModal .form-group input {
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: .83rem;
+    }
+    @media (max-width: 640px) {
+      .container > .card:nth-child(2) {
+        width: min(100%, 390px);
+        max-width: 390px;
+        align-self: flex-end;
+        padding: 9px;
+      }
+      .container > .card:nth-child(2) .card-title {
+        font-size: .86rem;
+        margin-bottom: 7px;
+      }
+      .container > .card:nth-child(2) .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .container > .card:nth-child(2) .form-group label {
+        font-size: .7rem;
+        margin-bottom: 2px;
+      }
+      .container > .card:nth-child(2) .form-group input,
+      .container > .card:nth-child(2) .form-group select {
+        min-height: 32px;
+        padding: 4px 6px;
+        font-size: .76rem;
+      }
+      .container > .card:nth-child(2) .btn-whatsapp {
+        max-width: 220px;
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: .76rem;
+      }
+      #customerDetailsModal {
+        justify-content: flex-end;
+        padding: 5px;
+      }
+      #customerDetailsModal .modal {
+        width: min(92vw, 400px);
+        max-width: 400px;
+        max-height: calc(100dvh - 10px);
+        margin: 0;
+        padding: 10px;
+      }
+      #customerDetailsModal .modal .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #customerDetailsModal .modal .form-group[style*="grid-column"] {
+        grid-column: 1 / -1 !important;
+      }
+      #customerDetailsModal .form-group label {
+        font-size: .72rem;
+      }
+      #customerDetailsModal .form-group input {
+        min-height: 34px;
+        padding: 5px 7px;
+        font-size: .78rem;
+      }
+    }
 </style>
 </head>
 <body>
@@ -1417,19 +1528,20 @@
         <span>📦 اختر الأصناف المطلوبة</span>
         <span id="itemsCount" style="font-size:0.8rem; color:var(--muted); font-weight:700;">عرض 8 صنف</span>
       </div>
-      <button type="button" class="admin-btn" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" onclick="syncFromGoogleSheet(false)">🔄 تحديث الكمية</button>
+      <button type="button" class="admin-btn" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" onclick="syncFromGoogleSheet(false)" title="سحب أحدث الأصناف من رابط Google Sheet المحفوظ في إعدادات الإدارة">🔄 تحديث الأصناف</button>
     </div>
 
-    <div class="cat-visual-bar" id="catVisualBar">
-      <button type="button" class="cat-thumb-btn" data-quick="صاج" onclick="quickFilterByProduct('صاج', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEK0lEQVR42u2aP04bQRSHvaupqeAKVLhLHYkokajpfQOOww3cUyMlAik1nVPlCkmVC5AiWWvi7OCd8e7M+/P9JCRDge35vvfe7GhWK0IIIYQQQoivdLXe6H77+Mpy5+Vuc9OpFQDgOoToAO9bhA7wvkXoasHf3F5DLDPbh+fFJeiWBA/0ejKUitAtAR/wbUQokaCbEz7g24uQK0EPfJ1JrXfuZrw7FT7gZXaDqZ2gX8JCIqMbzCoAz/m6MpVXX/rPqH75XWCKBP1cb0Z0joK+pPqtZv3uw/7HyygI3qs/hv3p4/vRv+9enlR1gSlHyJMEsFz9A+AYehwLMsQcU4+FwVP1p6r9WLTJkNMFwsp4SqFbkcGlAHNDtyxDN3X+a2j/x+Z6rXz+8lWEDIdjYGwfEKh2350hAN23DAHovmUIWsBrhS5dhkC1+5YhAF2+DEuKEIAuK7UfIUNL8ED/H7zZPQDV3r7amwhAtcuDXlWA4Ut67gDSoDcZAfEX9yJDq7kufhNoWQbJ1S7yHMCCDNqgixJAqwyaoYsVQIMMA/j11eVq9+37/vNxI8iwDHG1r68ux18rvRGk7j5ALRlS0JPnHUplUH0jaPfytF/sGFipDLnQLcig/kbQGKhcGeK5PvtnFS5DsAI9tegpGeaqdu0yqLkRVAopJUMt6NJlCNqrvXTRRX3fhjIE69DV7W9GZHBxI8gz9H+ebP4eLpnuAKfOdcvgXdwIAnybam8iANUuD3pVAcZuBHmTQRr0JiMgdYZvWYZWc138JtCyDJKrXeQ5gAUZtEEXJYBWGTRDFyuABhkG8BfnZ6sfP3/tPx83ggzLEFf7xfnZ6GtuBBmTIQU9Fa0ymLkRFAMrlSEXugUZ1N8IGgOVK0M81+eOdBmCFeipRU/JMFe1a5dBzY2gUkgpGWpBly5D0F7tpYsuKS1lCNaha8uYDC5uBHmGHmc4XDLdAU6d65bBu7gRBPg21d5EAKpdHvSqAozdCPImgzToTUZA6gzfsgyt5rr4TaBlGSRXu8hzAAsyaIMuSgCtMmiGLlYADTJomOsmBJAkg5VqVytACxksQ1ctwJIyeIFuRoC5ZLA2110KkCuDx2p3I8AUGTxDdyVASgbyJz1LgAAEAQgCEAQgCEAQgCAAQQCCAAQBCAIQBCAIQBCAIABBAOJEgLvNTRf/vn14ZrUU5ZDXIU86AEEAkikAY0Bn+y8WIDU3iK68xbFf0i4iu/onCUAXsFv9xZtAuoCN6p8swJhFSCAf/pTuPbkDMApstf5ZzgHoAnpb/5Dsqr7fPr6O/X1zew0JIeBzunV2B0j9c7qBPvhFHeBYJ6AbtGv3Jfu0kzZ2b0mACHXnfOkmfZad/TERkGG5zd2pT2ezPdpNkYC0edSrIgAi6AK/mACIoAP84gIghEzghBBCCCGErH4DhrWfb6TmT1IAAAAASUVORK5CYII=" alt="صاج"><span>صاج</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="زاوية" onclick="quickFilterByProduct('زاوية', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACtUlEQVR42u3dPW4TQRyGcc9qz0FBnwIpBRXIqVK73xukpkCiQqKgzg3cp05FRCoKJAp6Cg4A4gShWimyvMnsp2d2fk+XFONk3+f/zqxt2ZsNAAAAgLIISz3Q9f72weXux1VzGbIVQOB5CBEEX7YIQfBlixCWCr/ZbSXWk/3N3ewShDmDF/pyMgwVIcwRvuBPI8IQCcKU4Qv+9CL0laASfp50Xe++h/EwNnzBp9kGsU1QzWEh0miDSQVwn58XsXlVQxcz/em3QIwE1VQPhjy3gmrI9GM9W0Fl+stugXrt0392fjHZWj+/f8m2BbpuC+u1Tn8b/Lv3H0at8/nTx+zCb3bbqBeSegsg+PVRC77M4FtC7P6fav0LvpvDbeDYOaA28WVN/CoEODu/GB18G36pwWcpgKkvVADBFyqA4AsVQPCFCiD4ggV4/Jx9G+BQBJ+hAP/+/N28fvN29Drf7r9KtQeVS0AAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEQDLUa/ynXrx8lcXf+fvXDwJMzRSfNroEqXyiqS3AGQAEAAFAABAABAABQAAQAAQAAUAAEAAEAAGwPpJ6Q4ivfS1YgBTeHmULAAFAABAABAABQACUKsBVcxke/7y/uXO1MuIwr8M8NQAIgJ4C2AbyrP/BAnTtG8iLp3Ks5rQLaU9/lABaYL3TP/gQqAXWMf3RAhyziATphx/T3tENYCtYV/VP8jyAFsi3+lt6T/X1/vbh2O+b3VYSiQTfp617N0DX4togv/AHNcBzTaANTlf3Q85pow52T0lAhGX3+aGH9ElO9s+JQIb5Dndj784mu7WLkQCnudVbRAAi5BX8bAIQIY/gZxeAEGkGDgAAAGz+AzWkFqvUrqnWAAAAAElFTkSuQmCC" alt="زاوية"><span>زاوية</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="ماسورة" onclick="quickFilterByProduct('ماسورة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAECElEQVR42u2cPU7kQBCFbcvnIOAGHIGMGGlCB5MTIUQAIkJLgFYbkRM4RCIm4wjcgICLQLKzsrx22912u6u6vpcxPx7J73uvuj0eigIhhBBCCCFkS+VWH/TUvn1zuv100ZyVagHAcB1AlBhvG4QS422DUG5lfnN+imOeal/fo0NQxjQe07eDIRSEMob5GJ8GhBAIyjXNx/j0IPhCUGG+To2db9/FeLnUfIyX2QZzm6CKQSGS0QarAsA+X5fm+lWFHoz0y2+BORBUa30Y0jkKqpD0o3xGQUX6bbdARfptt0BF+m23QMXpsi0AAIB5c4P61z0GxtYBNAANgAAAAQACAAQACAAQAOSgo+OT4uj4BIctN8Cu2QPChOpc079r9v8gODxWFEXx9fmB67kDMNYGXRCAIVMAuul3gUArGGuAOa1gEYTaUvoZDzTALBAstQIAGB8P2QAQWv/WxwMNYHw81KTf9niotRkteZ2gEYY6F9Nf2ufBumY8KAVgSdoPMGwNgsbxUOdmfh+EFBBoGg+1JuN//f4z+tzt1aW4NtAwHmrp5rtMH3vdEAwp20DyeBB9Q8hc89d635YgSLlZpZKa/qUmDr2/u1OQtI00DUAM87VA8NI+Jx8D4nYBU+Y/Ptz/99j1zZ3zeGMLRJS4Afrpd5n/+HA/aP7Uc0PHldACEtIvfhHoSv2S1yFFAPiaqgECKelPCoBP/cdYW0jbEdAAK6aZUZDZGiAnSap/AEAAYDn9AIBkA+C6whfjfdbSnxSA/smIfbm2f3wJX8TQABHSLDH9ALARBFLNl1r/yQHwGQPXN3ejBrueo/7dEvd18O3VpfOysG/KU38VLDn9IkbA0MlZy7Sh45B+gWuAGBBIMF96+sUvAkMh4A4ghWuAr8+PwfsDu2aG/C6A6le0CByDYEmyUxmvof7VXAcIFalXuA08pGbJDyZSG68l/SIBGANh1+ydt3GR9swAcDWCZLM1pV8FAEPXCrqtgIwAMDUekCEApI4HbfWvHgDGAwCIGQ8a058lAFp3DwCgeDxoTb8JANg9AADjAQDijQfN9W8eAMYDACwaD9rTDwCJdw8AoHg85JB+AFhhPACA8fGgXfx/AOMCAABAAIAAAAEAAgAEAH910ZyV3b/b13fOliL1/er7SQMgAECeADAGdNZ/MABjcwPpksvHKiZdSHb6ZwFAC+Sb/uBFIC2QR/pnAzBEERDIN39Oe89uAEZBXtW/ynUAWkBv9R/kneqn9u176PHm/BQnhBjv09beDTB2cNpAn/lBDTDVBLRBuroPWactWti5IACEbed86CJ9lZX9FAjAEG9xt3R3ttrWbg4EKM1WbxMAAEGX8dEAAAQdxkcHACBkGo4QQgghhFDxA5G/MjPAXnSjAAAAAElFTkSuQmCC" alt="مواسير"><span>مواسير</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="خوصة" onclick="quickFilterByProduct('خوصة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADSElEQVR42u2bPU4DMRhEbSvnoOAGdFQgOmr63IDjcIP01HQIKrrcIEUuAlUQirLB6/jn+3bedFAEaefNszcSIRBCCCGEEEK0Env9oZfN2zePe16e14/RLQAU7gOISPHaIESK1wYh9ip//fRAYzOzeX1vDkFsWTyl94OhFITYonyKHwNCCQSxZvkUPx6EuRAkyveZqec99zIeLy2f4m3aINcEqQWFxIYNqgLAe76v5PaVSj+M9du3QA4EqdYfIz6PglSyfrKcoyCxfm0LJNavbYHE+rUtkHhc2gEAAMg7N9C/72Ng6h6AATAAAQACAAQACACQ2rm6vgEA1eKvrm/C7d29aQhWVNWm/Nu7+9+fDxDsd1sMoFb+MQQAIKD8qViEgCOg4erPQWDlOMAAjVdv3QQYoMPqLZsAAwwo35IJAKCD8i1DwBHQefXWjgMMMGD1lkyAAQat3ooJMMDA1VswAQYYvPrRJsAAxsrvbQIAGKz80RCsKN9e8SGE8PX5EUIIzY+BlXLxh5VZLL/Xm8CK1euWLwmAuvJlAUD5wgCwelEAWL0wAFz0hAFA+aIAoHxhAFi9KACsXhgAVi8MgOXyPRTvFgCULwwAyhcFgNULA8DqRQFg9cIA8D2+MAAoXxQAlC8MAKsXBYDVCwPARU8YAJQvCgDKFwaA1dtMt38O3e+2vw/b2upVy+8KgDUIVJU//BK4322HHgfqyh9qgNEmQPmGvgfoaQJWb8wAPU3A6o0aoLUJWL0DA7QyAat3BkBNCHi9c3YE1DoOUL5zA1xiApS/EAPMNQGrX6ABck3A6hcOwDkIuOgt/AiYOg5QviAAfyGgeLEj4BgCIgwAAQACAAQACAAQACAAQACAAABpBMDz+jH+/Xnz+s7TcpTjvo77xAAEAMhMADgGfOq/GICpc4P4yrkeU0u6iO31ZwGABZa7/uJLIBZYxvqzAThFERDYLz/H3tkG4ChYlvqrfA+ABfyq/5DZq37ZvH2f+v366YEmjBQ/x9azDTD14djAX/lFBvjPBNhgnO5L7mkXXezOQQAIfc/50kt6lZv9fyAAQ7vL3aVvZ9Ve7XIgIGNe9boAAAi+im8GACD4KL45AABhs3BCCCGEEELCDxnaO11jz74OAAAAAElFTkSuQmCC" alt="خوصة"><span>خوصة</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="كمر" onclick="quickFilterByProduct('كمر', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACkElEQVR42u3dIW8UQRyG8ZtJPweCb4BDQeqqmyBX1Fc1ODSOoOoRK0mq6xpQuH4DRL9IUSSl9NrZuZ3dmZ3f49pc7i7zPvP+Z/dyud0OAAAAQF+EpV7ocry+t9zTOB9OQrMCCLwNIYLg+xYhCL5vEcJS4Q+nxxKbyHh1U1yCUDJ4oS8nQ64IoUT4gl9HhBwJwpzhC359EaZKEIXfJvvWe+phPBwavuDrbIPUJoglLEQdbTCrAK7z2yI1r5j7ZHZ//S2QIkGc68XQ5iiIObsf2xkF0e7vuwWi3d93C0S7v+8WiJarbwhAgLS5of7bHgP7zgEaQAOAACAACIAOOarljbx6/aa7xb/7fasBQAAYAf/yYTjb7IJ/H79pABAABAABQAAQAAQAAbAKVd4Iqu1miQYAAWAEFKXUR6NzfMxcw8e2GgD9HAJL8fbd++TH/vr5wxkABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAARARXT19fBevvKtAdBeA9T8iyGl3ptfDAEBYAT8x+cvXze74J8+XmgAEAAEAAFAABAABAABsApV3giq7WaJBgABYAQUZcu/yqEBQAAQAAQAAdCGAOfDSXj493h1Y7Ua4nFej/PUACAAJgpgDLRZ/9kC7JsbaIvncowl7ULduz9JAC2w3d2ffQjUAtvY/ckCPGURCeoPP6W9kxvAKNhW9c9yH0ALtFv9f5m8qy/H6/un/j+cHkuikuCntPXkBtj35NqgvfCzGuClJtAG69V9zjntoIPdcxIQYdk5n3tIn+Vk/5IIZCh3uDv06my2S7sUCbDOpd4iAhChreCLCUCENoIvLgAh6gwcAAAA2P0Bp0fXFjlT8xQAAAAASUVORK5CYII=" alt="كمر"><span>كمر</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="كبوسته" onclick="quickFilterByProduct('كبوسته', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC" alt="كبوسته"><span>كبوسته</span></button>
+    <div class="cat-visual-bar" id="catVisualBar" aria-label="الأقسام الرئيسية">
+      <button type="button" class="cat-thumb-btn" data-quick="علب" onclick="quickFilterByProduct('علب', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAC60lEQVR42u3cvWoUURjG8TODNyOolTcQCwnYSMByC/vUFoKVYGGd3mJLIaQRgoVBKwvBwt7CC1C8glithJDNzszOx3nP+f27pNhNzvN/n3Nm9iMlAAAAAHXRzPVEJ+vzS8vdj+PVYRNWAIHHEKIRfN0iNIKvW4RmrvBXRwcS68n69GJyCZopgxf6fDIMFaGZInzBLyPCEAmaMcMX/PIi9JWgFX5Mtq1338N4s2/4gs+zDbo2QTuFhcijDUYVwHV+LLrm1Q59MNOffwt0kaAd68kQcytoh0w/ytkKWtNfdwu0pr/uFmhNf90t0FquuiEAAbrtG+o/9jaw7RygASrnTin/yP2Hj8L/Dz++fSLA0OBfvHwV8u9/++Z1Simlv7//aICagt+Ef/feg5RSSl+/fCZAn/CjB59S+h++M0BldZ9D8OEEKGHqcwo+jACmvlIBSjvkuQ/gkEcAdU+AneFfXchoRAo+OwGWuhNWO14MIgBqJtvLwGer59kv3vv1Ow0AAoAAIAAIAAKAAHAfYAY+fjib/DkeP3mqAUAA2ALyZswPVJTwARMNAAKAACAACAACgAAgAAgAAoAAIAAIAAKAAASwBAQAAVArRbwlrLa3cWkAEACVbwE1fGhDA0ADlM7ma+J//fxOgBrDXyp4AlQ89QQQPAFqrHsCmPo4ApTwJYy5Tr0GqHzqCSB4AkxBpOCzEyDi4pWA1wIIAAKAACAACAACgAAgAAgAAoAAIAAIAAKgLgGOV4fN1Z/XpxdWKxDX87qepwYAAdBTANtAzPofLMC2fQOxuC3Hdkq7kPf0dxJAC5Q7/YMPgVqgjOnvLMBNFpEg//C7tHfnBrAVlFX9o9wH0AJxq39D76k+WZ9f3vT71dGBJDIJvk9b926AbQ+uDeKFP6gBdjWBNliu7oec0/Y62N0mARHm3eeHHtJHOdnvEoEM0x3u9r06G+3SrosEWOZSbxYBiBAr+MkEIEKM4CcXgBB5Bg4AAACkf5z7Kc38ZVCeAAAAAElFTkSuQmCC" alt=""><span>علب</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="زاوية" onclick="quickFilterByProduct('زاوية', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACtUlEQVR42u3dPW4TQRyGcc9qz0FBnwIpBRXIqVK73xukpkCiQqKgzg3cp05FRCoKJAp6Cg4A4gShWimyvMnsp2d2fk+XFONk3+f/zqxt2ZsNAAAAgLIISz3Q9f72weXux1VzGbIVQOB5CBEEX7YIQfBlixCWCr/ZbSXWk/3N3ewShDmDF/pyMgwVIcwRvuBPI8IQCcKU4Qv+9CL0laASfp50Xe++h/EwNnzBp9kGsU1QzWEh0miDSQVwn58XsXlVQxcz/em3QIwE1VQPhjy3gmrI9GM9W0Fl+stugXrt0392fjHZWj+/f8m2BbpuC+u1Tn8b/Lv3H0at8/nTx+zCb3bbqBeSegsg+PVRC77M4FtC7P6fav0LvpvDbeDYOaA28WVN/CoEODu/GB18G36pwWcpgKkvVADBFyqA4AsVQPCFCiD4ggV4/Jx9G+BQBJ+hAP/+/N28fvN29Drf7r9KtQeVS0AAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEQDLUa/ynXrx8lcXf+fvXDwJMzRSfNroEqXyiqS3AGQAEAAFAABAABAABQAAQAAQAAUAAEAAEAAGwPpJ6Q4ivfS1YgBTeHmULAAFAABAABAABQACUKsBVcxke/7y/uXO1MuIwr8M8NQAIgJ4C2AbyrP/BAnTtG8iLp3Ks5rQLaU9/lABaYL3TP/gQqAXWMf3RAhyziATphx/T3tENYCtYV/VP8jyAFsi3+lt6T/X1/vbh2O+b3VYSiQTfp617N0DX4togv/AHNcBzTaANTlf3Q85pow52T0lAhGX3+aGH9ElO9s+JQIb5Dndj784mu7WLkQCnudVbRAAi5BX8bAIQIY/gZxeAEGkGDgAAAGz+AzWkFqvUrqnWAAAAAElFTkSuQmCC" alt=""><span>زاوية</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="مواسير" onclick="quickFilterByProduct('مواسير', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAECElEQVR42u2cPU7kQBCFbcvnIOAGHIGMGGlCB5MTIUQAIkJLgFYbkRM4RCIm4wjcgICLQLKzsrx22912u6u6vpcxPx7J73uvuj0eigIhhBBCCCFkS+VWH/TUvn1zuv100ZyVagHAcB1AlBhvG4QS422DUG5lfnN+imOeal/fo0NQxjQe07eDIRSEMob5GJ8GhBAIyjXNx/j0IPhCUGG+To2db9/FeLnUfIyX2QZzm6CKQSGS0QarAsA+X5fm+lWFHoz0y2+BORBUa30Y0jkKqpD0o3xGQUX6bbdARfptt0BF+m23QMXpsi0AAIB5c4P61z0GxtYBNAANgAAAAQACAAQACAAQAOSgo+OT4uj4BIctN8Cu2QPChOpc079r9v8gODxWFEXx9fmB67kDMNYGXRCAIVMAuul3gUArGGuAOa1gEYTaUvoZDzTALBAstQIAGB8P2QAQWv/WxwMNYHw81KTf9niotRkteZ2gEYY6F9Nf2ufBumY8KAVgSdoPMGwNgsbxUOdmfh+EFBBoGg+1JuN//f4z+tzt1aW4NtAwHmrp5rtMH3vdEAwp20DyeBB9Q8hc89d635YgSLlZpZKa/qUmDr2/u1OQtI00DUAM87VA8NI+Jx8D4nYBU+Y/Ptz/99j1zZ3zeGMLRJS4Afrpd5n/+HA/aP7Uc0PHldACEtIvfhHoSv2S1yFFAPiaqgECKelPCoBP/cdYW0jbEdAAK6aZUZDZGiAnSap/AEAAYDn9AIBkA+C6whfjfdbSnxSA/smIfbm2f3wJX8TQABHSLDH9ALARBFLNl1r/yQHwGQPXN3ejBrueo/7dEvd18O3VpfOysG/KU38VLDn9IkbA0MlZy7Sh45B+gWuAGBBIMF96+sUvAkMh4A4ghWuAr8+PwfsDu2aG/C6A6le0CByDYEmyUxmvof7VXAcIFalXuA08pGbJDyZSG68l/SIBGANh1+ydt3GR9swAcDWCZLM1pV8FAEPXCrqtgIwAMDUekCEApI4HbfWvHgDGAwCIGQ8a058lAFp3DwCgeDxoTb8JANg9AADjAQDijQfN9W8eAMYDACwaD9rTDwCJdw8AoHg85JB+AFhhPACA8fGgXfx/AOMCAABAAIAAAAEAAgAEAH910ZyV3b/b13fOliL1/er7SQMgAECeADAGdNZ/MABjcwPpksvHKiZdSHb6ZwFAC+Sb/uBFIC2QR/pnAzBEERDIN39Oe89uAEZBXtW/ynUAWkBv9R/kneqn9u176PHm/BQnhBjv09beDTB2cNpAn/lBDTDVBLRBuroPWactWti5IACEbed86CJ9lZX9FAjAEG9xt3R3ttrWbg4EKM1WbxMAAEGX8dEAAAQdxkcHACBkGo4QQgghhFDxA5G/MjPAXnSjAAAAAElFTkSuQmCC" alt=""><span>مواسير</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="خوصة" onclick="quickFilterByProduct('خوصة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADSElEQVR42u2bPU4DMRhEbSvnoOAGdFQgOmr63IDjcIP01HQIKrrcIEUuAlUQirLB6/jn+3bedFAEaefNszcSIRBCCCGEEEK0Env9oZfN2zePe16e14/RLQAU7gOISPHaIESK1wYh9ip//fRAYzOzeX1vDkFsWTyl94OhFITYonyKHwNCCQSxZvkUPx6EuRAkyveZqec99zIeLy2f4m3aINcEqQWFxIYNqgLAe76v5PaVSj+M9du3QA4EqdYfIz6PglSyfrKcoyCxfm0LJNavbYHE+rUtkHhc2gEAAMg7N9C/72Ng6h6AATAAAQACAAQACACQ2rm6vgEA1eKvrm/C7d29aQhWVNWm/Nu7+9+fDxDsd1sMoFb+MQQAIKD8qViEgCOg4erPQWDlOMAAjVdv3QQYoMPqLZsAAwwo35IJAKCD8i1DwBHQefXWjgMMMGD1lkyAAQat3ooJMMDA1VswAQYYvPrRJsAAxsrvbQIAGKz80RCsKN9e8SGE8PX5EUIIzY+BlXLxh5VZLL/Xm8CK1euWLwmAuvJlAUD5wgCwelEAWL0wAFz0hAFA+aIAoHxhAFi9KACsXhgAVi8MgOXyPRTvFgCULwwAyhcFgNULA8DqRQFg9cIA8D2+MAAoXxQAlC8MAKsXBYDVCwPARU8YAJQvCgDKFwaA1dtMt38O3e+2vw/b2upVy+8KgDUIVJU//BK4322HHgfqyh9qgNEmQPmGvgfoaQJWb8wAPU3A6o0aoLUJWL0DA7QyAat3BkBNCHi9c3YE1DoOUL5zA1xiApS/EAPMNQGrX6ABck3A6hcOwDkIuOgt/AiYOg5QviAAfyGgeLEj4BgCIgwAAQACAAQACAAQACAAQACAAABpBMDz+jH+/Xnz+s7TcpTjvo77xAAEAMhMADgGfOq/GICpc4P4yrkeU0u6iO31ZwGABZa7/uJLIBZYxvqzAThFERDYLz/H3tkG4ChYlvqrfA+ABfyq/5DZq37ZvH2f+v366YEmjBQ/x9azDTD14djAX/lFBvjPBNhgnO5L7mkXXezOQQAIfc/50kt6lZv9fyAAQ7vL3aVvZ9Ve7XIgIGNe9boAAAi+im8GACD4KL45AABhs3BCCCGEEELCDxnaO11jz74OAAAAAElFTkSuQmCC" alt=""><span>خوصة</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="صاج" onclick="quickFilterByProduct('صاج', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEK0lEQVR42u2aP04bQRSHvaupqeAKVLhLHYkokajpfQOOww3cUyMlAik1nVPlCkmVC5AiWWvi7OCd8e7M+/P9JCRDge35vvfe7GhWK0IIIYQQQoivdLXe6H77+Mpy5+Vuc9OpFQDgOoToAO9bhA7wvkXoasHf3F5DLDPbh+fFJeiWBA/0ejKUitAtAR/wbUQokaCbEz7g24uQK0EPfJ1JrXfuZrw7FT7gZXaDqZ2gX8JCIqMbzCoAz/m6MpVXX/rPqH75XWCKBP1cb0Z0joK+pPqtZv3uw/7HyygI3qs/hv3p4/vRv+9enlR1gSlHyJMEsFz9A+AYehwLMsQcU4+FwVP1p6r9WLTJkNMFwsp4SqFbkcGlAHNDtyxDN3X+a2j/x+Z6rXz+8lWEDIdjYGwfEKh2350hAN23DAHovmUIWsBrhS5dhkC1+5YhAF2+DEuKEIAuK7UfIUNL8ED/H7zZPQDV3r7amwhAtcuDXlWA4Ut67gDSoDcZAfEX9yJDq7kufhNoWQbJ1S7yHMCCDNqgixJAqwyaoYsVQIMMA/j11eVq9+37/vNxI8iwDHG1r68ux18rvRGk7j5ALRlS0JPnHUplUH0jaPfytF/sGFipDLnQLcig/kbQGKhcGeK5PvtnFS5DsAI9tegpGeaqdu0yqLkRVAopJUMt6NJlCNqrvXTRRX3fhjIE69DV7W9GZHBxI8gz9H+ebP4eLpnuAKfOdcvgXdwIAnybam8iANUuD3pVAcZuBHmTQRr0JiMgdYZvWYZWc138JtCyDJKrXeQ5gAUZtEEXJYBWGTRDFyuABhkG8BfnZ6sfP3/tPx83ggzLEFf7xfnZ6GtuBBmTIQU9Fa0ymLkRFAMrlSEXugUZ1N8IGgOVK0M81+eOdBmCFeipRU/JMFe1a5dBzY2gUkgpGWpBly5D0F7tpYsuKS1lCNaha8uYDC5uBHmGHmc4XDLdAU6d65bBu7gRBPg21d5EAKpdHvSqAozdCPImgzToTUZA6gzfsgyt5rr4TaBlGSRXu8hzAAsyaIMuSgCtMmiGLlYADTJomOsmBJAkg5VqVytACxksQ1ctwJIyeIFuRoC5ZLA2110KkCuDx2p3I8AUGTxDdyVASgbyJz1LgAAEAQgCEAQgCEAQgCAAQQCCAAQBCAIQBCAIQBCAIABBAOJEgLvNTRf/vn14ZrUU5ZDXIU86AEEAkikAY0Bn+y8WIDU3iK68xbFf0i4iu/onCUAXsFv9xZtAuoCN6p8swJhFSCAf/pTuPbkDMApstf5ZzgHoAnpb/5Dsqr7fPr6O/X1zew0JIeBzunV2B0j9c7qBPvhFHeBYJ6AbtGv3Jfu0kzZ2b0mACHXnfOkmfZad/TERkGG5zd2pT2ezPdpNkYC0edSrIgAi6AK/mACIoAP84gIghEzghBBCCCGErH4DhrWfb6TmT1IAAAAASUVORK5CYII=" alt=""><span>صاج</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="كمر" onclick="quickFilterByProduct('كمر', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACkElEQVR42u3dIW8UQRyG8ZtJPweCb4BDQeqqmyBX1Fc1ODSOoOoRK0mq6xpQuH4DRL9IUSSl9NrZuZ3dmZ3f49pc7i7zPvP+Z/dyud0OAAAAQF+EpV7ocry+t9zTOB9OQrMCCLwNIYLg+xYhCL5vEcJS4Q+nxxKbyHh1U1yCUDJ4oS8nQ64IoUT4gl9HhBwJwpzhC359EaZKEIXfJvvWe+phPBwavuDrbIPUJoglLEQdbTCrAK7z2yI1r5j7ZHZ//S2QIkGc68XQ5iiIObsf2xkF0e7vuwWi3d93C0S7v+8WiJarbwhAgLS5of7bHgP7zgEaQAOAACAACIAOOarljbx6/aa7xb/7fasBQAAYAf/yYTjb7IJ/H79pABAABAABQAAQAAQAAbAKVd4Iqu1miQYAAWAEFKXUR6NzfMxcw8e2GgD9HAJL8fbd++TH/vr5wxkABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAARARXT19fBevvKtAdBeA9T8iyGl3ptfDAEBYAT8x+cvXze74J8+XmgAEAAEAAFAABAABAABsApV3giq7WaJBgABYAQUZcu/yqEBQAAQAAQAAdCGAOfDSXj493h1Y7Ua4nFej/PUACAAJgpgDLRZ/9kC7JsbaIvncowl7ULduz9JAC2w3d2ffQjUAtvY/ckCPGURCeoPP6W9kxvAKNhW9c9yH0ALtFv9f5m8qy/H6/un/j+cHkuikuCntPXkBtj35NqgvfCzGuClJtAG69V9zjntoIPdcxIQYdk5n3tIn+Vk/5IIZCh3uDv06my2S7sUCbDOpd4iAhChreCLCUCENoIvLgAh6gwcAAAA2P0Bp0fXFjlT8xQAAAAASUVORK5CYII=" alt=""><span>كمر</span></button>
+      <button type="button" class="cat-thumb-btn" data-quick="كبوستة" onclick="quickFilterByProduct('كبوستة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC" alt=""><span>كبوستة</span></button>
     </div>
     <div class="product-search-help" role="note" aria-label="طريقة البحث">
-      <strong>طريقة البحث:</strong> اكتب رقم الصنف أو جزءًا من اسمه أو مقاسه؛ مثال: اكتب <b>55</b> للبحث عن مقاس <b>5×5</b>، وللبحث بالاسم اضغط زر <b>حروف</b>.
+      <strong>طريقة البحث:</strong> اكتب <b>46</b> للبحث عن مقاس <b>4×6</b>، أو اكتب <b>كود 46</b> للبحث برقم الصنف نفسه. ويمكنك البحث بالاسم باستخدام زر <b>حروف</b>.
     </div>
     <div class="search-box product-search-box" style="position:relative; margin-top:10px;">
       <input type="text" id="searchNameInput" inputmode="numeric" enterkeyhint="search" placeholder="ابحث برقم الصنف أو اسمه أو المقاس..." autocomplete="off" oninput="renderItems()" aria-label="البحث برقم الصنف أو اسمه أو المقاس">
@@ -1446,21 +1558,15 @@
       </div>
       <div class="items-list" id="itemsList"><div style="text-align:center;color:var(--muted);padding:12px;">اضغط قائمة الأصناف لعرض الأصناف</div></div>
     </div>
-      <div class="selected-preview" id="cartContainer">
-      <div class="sel-row sel-row-editable" data-cart-index="0">
-        <div class="sel-item-details"><b>1.</b> <span>علب / 5*5 / 1.8 مم</span><small>الكمية المطلوبة: <b>1 عدد</b></small></div>
-        <div class="sel-actions">
-          <button class="btn-edit-cart" onclick="editCartItem(0)">✎ تعديل</button>
-          <button class="btn-remove" onclick="removeFromCart(0)">حذف</button>
+      <div class="cart-toolbar" id="cartToolbar" hidden>
+        <strong>قائمة الأصناف المطلوبة</strong>
+        <div class="cart-toolbar-actions">
+          <button type="button" class="btn-edit-cart" id="cartEditAllBtn" onclick="startCartEdit()">✎ تعديل القائمة</button>
+          <button type="button" class="btn-add" id="cartSaveAllBtn" onclick="saveAllCartEdits()" hidden>💾 حفظ التعديلات</button>
         </div>
       </div>
-    
-      <div class="sel-row sel-row-editable" data-cart-index="1">
-        <div class="sel-item-details"><b>2.</b> <span>علب / 5*5 / 1.5 مم</span><small>الكمية المطلوبة: <b>1 عدد</b></small></div>
-        <div class="sel-actions">
-          <button class="btn-edit-cart" onclick="editCartItem(1)">✎ تعديل</button>
-          <button class="btn-remove" onclick="removeFromCart(1)">حذف</button>
-        </div>
+      <div class="selected-preview" id="cartContainer">
+        <div style="text-align:center;color:var(--muted);font-size:0.86rem;padding:12px;">جاري تجهيز قائمة الأصناف...</div>
       </div>
     </div>
   </div>
@@ -1469,8 +1575,14 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quantityModalTitle">
       <div class="modal-header"><h3 id="quantityModalTitle">إضافة صنف</h3><button type="button" class="btn-remove" onclick="closeQuantityModal()">✕</button></div>
       <div id="quantityItemName" style="font-weight:800;margin:10px 0;"></div>
-      <div class="form-group"><label for="newItemQty">الكمية المطلوبة</label><input id="newItemQty" type="number" min="0.01" step="any" value="1"></div>
-      <div class="form-group"><label for="newItemUnit">الوحدة</label><select id="newItemUnit"><option>عدد</option><option>طرد</option><option>طن</option><option>كجم</option><option>لوح</option><option value="">بدون وحدة</option></select></div>
+      <div class="multi-qty-note">يمكن تسجيل أكثر من وحدة للصنف نفسه، مثل: 10 عدد + 1 طرد.</div>
+      <div class="multi-qty-grid" id="newItemQuantities">
+        <label class="multi-qty-field">عدد<input id="newQtyCount" type="number" min="0" step="any" value="1" inputmode="decimal"></label>
+        <label class="multi-qty-field">طرد<input id="newQtyBundle" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+        <label class="multi-qty-field">طن<input id="newQtyTon" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+        <label class="multi-qty-field">كجم<input id="newQtyKg" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+        <label class="multi-qty-field">لوح<input id="newQtyPlate" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-start;margin-top:12px;"><button type="button" class="btn-add" onclick="confirmAddToCart()">إضافة</button><button type="button" class="btn-remove" onclick="closeQuantityModal()">إلغاء</button></div>
     </div>
   </div>
@@ -1520,11 +1632,11 @@
       </div>
       <div class="form-group">
         <label>رقم الواتساب *</label>
-        <input type="tel" id="custPhone" inputmode="numeric" maxlength="15" placeholder="مثال: 01012345678 (11 رقم)" oninput="syncInvoice()">
+        <input type="tel" id="custPhone" inputmode="numeric" autocomplete="tel" minlength="11" maxlength="11" pattern="[0-9]{11}" placeholder="01012345678 (11 رقم بالضبط)" oninput="normalizeCustomerPhoneInput(this); syncInvoice()">
       </div>
       <div class="form-group" style="grid-column:1/-1;">
         <label>رقم موبايل آخر</label>
-        <input type="tel" id="custCode" inputmode="numeric" maxlength="15" placeholder="رقم موبايل إضافي (اختياري)" oninput="syncInvoice()">
+        <input type="tel" id="custCode" inputmode="numeric" autocomplete="off" minlength="11" maxlength="11" pattern="[0-9]{11}" placeholder="رقم موبايل إضافي (اختياري - 11 رقم)" oninput="normalizeCustomerPhoneInput(this); syncInvoice()">
       </div>
       <div class="form-group" style="grid-column:1/-1;">
         <label>اسم الشركة / المصنع / الورشة</label>
@@ -1888,10 +2000,36 @@
     if (!sharedItemsLoaded) syncFromGoogleSheet(true);
   }
 
+  const CART_UNITS = ["عدد", "طرد", "طن", "كجم", "لوح"];
+  const CART_UNIT_INPUTS = {
+    "عدد": "newQtyCount", "طرد": "newQtyBundle", "طن": "newQtyTon",
+    "كجم": "newQtyKg", "لوح": "newQtyPlate"
+  };
+
+  function normalizeArabicCategory(value) {
+    return String(value || "").toLowerCase()
+      .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/[\s_-]+/g, "").trim();
+  }
+
+  function categoryPriority(value) {
+    const v = normalizeArabicCategory(value);
+    if (v.includes("علب") || v.includes("علبه")) return 0;
+    if (v.includes("زاويه")) return 1;
+    if (v.includes("ماسوره") || v.includes("مواسير") || v.includes("pipe")) return 2;
+    if (v.includes("خوص")) return 3;
+    if (v.includes("صاج") || v.includes("لوح")) return 4;
+    if (v.includes("كمر")) return 5;
+    if (v.includes("كبوست")) return 6;
+    return 100;
+  }
+
   function populateCategories() {
     const select = document.getElementById("categoryFilter");
+    if (!select) return;
     const current = select.value;
     const cats = [...new Set(items.map(i => i.cat || "أخرى").filter(Boolean))];
+    cats.sort((a, b) => categoryPriority(a) - categoryPriority(b) || String(a).localeCompare(String(b), "ar"));
     select.innerHTML = '<option value="">كل الأقسام (' + items.length + ')</option>';
     cats.forEach(c => {
       const opt = document.createElement("option");
@@ -1899,7 +2037,7 @@
       opt.textContent = c;
       select.appendChild(opt);
     });
-    select.value = current;
+    select.value = cats.includes(current) ? current : "";
   }
 
   const PRODUCT_ICONS = {
@@ -1912,6 +2050,26 @@
     kabousta: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC",
     flatbar: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADDklEQVR42u3cO07cUBhAYdvKOijoUyBlA6RASDSIR4Pkgp7l0KcYKU0SaqqwgUhTpJ9iFpAoKyBNBhFgGNv4eu7jO9Xw0Izkc+5/r41EVQEAAAAoi3qqD7qe3d673P24ag/rZAMgPI0gauLLDqEmvuwQ6qnktyf7jPVkdnMXPII6pHjSp4thaAh1CPnEbyeEIRHUY8onfvsh9I2gIT9N1l3vvofx+q3yiY9zGnSdBE2IChHHNBg1APf5adHVVzP0zaz++KdAlwiasT4MaW4FzZDVj3y2gsbqL3sKNFZ/2VOgsfrLngKNy1U2AhBAt33D+E97G1h3DjABTAAIAAKAACAACABF8c4liIv3Hz4+vP7547sAShJeVVX17evn/34WOgIBRCTcFkD4s98NPQUEkPkKF0DiwkNPAQFkvsIFkIHwkFNAAAms8NOzCxOgZOHuAgoTfnB0/PD6y+yTM0BJwh0CCRcA4QIg/B/n7WW1s7tXLRfzMgOwwgubAIQXFgDhhQVAeGEBEF5oACvxhMd9JxB0AmxLvhUeQQB/fv2uTs8uJokgd+Eh/x4QLIDlYv5s/yd8mPBQD4GCbwFjTQHCM34OQPi0wicP4ODoeOMUIDzj5wCExyV8KwGspgDhhQWwXMyrnd296ry9zEp6ysKTOAQSLgDCBUC4AAhPP4DHB0HCTQDCBUC4AAgXAOECILyUADbdCRBe2AQgvNAAVuIJLzAA0uPEP4sWAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQADILYCr9rB+/PXs5s7VSoinvp76NAEgAPQMwDaQ5vgfHMC6fQNp8ZrHJmRdiHv1dwrAFMh39Q8+BJoCeaz+zgG8VJEI4pffZXp3ngC2grxG/yjPAUyBdEf/it6r+np2e//S99uTfSYiEd9nWveeAOve3DRIT/6gCbBpEpgG2xv3Q85pbzrYvRaBEKbd54ce0kc52W8KQQzhDndvvTsb7dauSwTYzq3eJAEIIS3xwQIQQhrigwcgiDiFAwAAANVfsPm282/SSJkAAAAASUVORK5CYII="
   };
+
+  const QUICK_CATEGORY_DEFS = [
+    { label: "علب", term: "علب", icon: "box" },
+    { label: "زاوية", term: "زاوية", icon: "angle" },
+    { label: "مواسير", term: "مواسير", icon: "pipe" },
+    { label: "خوصة", term: "خوصة", icon: "strip" },
+    { label: "صاج", term: "صاج", icon: "sheet" },
+    { label: "كمر", term: "كمر", icon: "beam" },
+    { label: "كبوستة", term: "كبوستة", icon: "kabousta" }
+  ];
+
+  function renderQuickCategoryButtons() {
+    const bar = document.getElementById("catVisualBar");
+    if (!bar) return;
+    bar.innerHTML = QUICK_CATEGORY_DEFS.map(def => `
+      <button type="button" class="cat-thumb-btn" data-quick="${def.term}" onclick="quickFilterByProduct('${def.term}', this)">
+        <img src="${PRODUCT_ICONS[def.icon]}" alt=""><span>${def.label}</span>
+      </button>
+    `).join("");
+  }
 
   function getProductIconSrc(nameStr) {
     const s = String(nameStr || "").toLowerCase();
@@ -1975,7 +2133,8 @@
     return { itemName: raw, itemSize: "" };
   }
 
-  // Normalize numeric dimensions so 5*5, 5x5, 5×5 and 55 match the same product.
+  // تطبيع البحث مع الحفاظ على الأبعاد كأجزاء مستقلة، حتى لا تختلط أرقام المقاس
+  // مع السُمك أو كود الصنف. مثال: 4*6 و4x6 و4×6 و46 تشير إلى المقاس نفسه.
   function normalizeProductSearch(value) {
     return String(value || "")
       .toLowerCase()
@@ -1983,6 +2142,28 @@
       .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       .replace(/(\d)\s*[x×*]\s*(?=\d)/gi, "$1")
       .replace(/[\s\/\\._،,:؛()\[\]{}-]+/g, "");
+  }
+
+  function normalizeProductDigits(value) {
+    return String(value || "")
+      .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+  }
+
+  // يرجع المقاسات المكتوبة بعلامة ضرب فقط، ولا يدمج أرقام السُمك أو الطول معها.
+  function getProductDimensionKeys(value) {
+    const source = normalizeProductDigits(value);
+    const keys = [];
+    const pattern = /(\d+(?:\.\d+)?)\s*(?:\*|×|x)\s*(\d+(?:\.\d+)?)/gi;
+    let match;
+    while ((match = pattern.exec(source)) !== null) {
+      keys.push((match[1] + match[2]).replace(/\D/g, ""));
+    }
+    return keys;
+  }
+
+  function getProductNumericTokens(value) {
+    return normalizeProductDigits(value).match(/\d+(?:\.\d+)?/g) || [];
   }
 
   let stockFilterMode = "all"; // "all" | "available" | "unavailable"
@@ -2016,25 +2197,64 @@
     const list = document.getElementById("itemsList");
     const results = document.getElementById("searchResults");
 
+    const normalizedQuery = normalizeProductSearch(qName);
+    const normalizedRawQuery = normalizeProductDigits(qName).trim();
+    const explicitCodeQuery = normalizedRawQuery.match(/^(?:كود|رقم)\s*(\d+)$/i);
+    const numericSearchValue = explicitCodeQuery ? explicitCodeQuery[1] : normalizedRawQuery;
+    const explicitDimensionQuery = numericSearchValue.match(/^(\d+(?:\.\d+)?)\s*(?:\*|×|x)\s*(\d+(?:\.\d+)?)$/i);
+    const numericQuery = /^\d+$/.test(numericSearchValue) || Boolean(explicitDimensionQuery);
+    const decimalQuery = /^\d+\.\d+$/.test(numericSearchValue);
+    const dimensionSearchKey = explicitDimensionQuery
+      ? (explicitDimensionQuery[1] + explicitDimensionQuery[2]).replace(/\D/g, "")
+      : numericSearchValue;
+    const hasExactDimensionInCatalogue = numericQuery && items.some(candidate => {
+      const candidateSize = splitNameAndSize(candidate.name).itemSize || String(candidate.name || "");
+      return getProductDimensionKeys(candidateSize).includes(dimensionSearchKey);
+    });
+
     const filtered = items.filter(it => {
-      const quickTerm = String(activeQuickFilterTerm || "").trim().toLowerCase();
-      const isPipeQuickActive = /ماسور|مواسير/.test(quickTerm);
+      const quickTerm = String(activeQuickFilterTerm || "").trim();
       const { itemName, itemSize } = splitNameAndSize(it.name);
       const fullLower = String(it.name || "").toLowerCase();
-      const catLower = String(it.cat || "").toLowerCase();
-      const quickAliases = isPipeQuickActive ? ["ماسورة", "مواسير", "ماسوره"] : [quickTerm];
-      const matchQuick = !quickTerm || (isPipeQuickActive
-        ? (isPipeProduct(it) || quickAliases.some(alias => catLower.includes(alias) || fullLower.includes(alias)))
-        : (catLower.includes(quickTerm) || itemName.toLowerCase().includes(quickTerm) || fullLower.includes(quickTerm)));
+      const fullNormalized = normalizeArabicCategory(it.name);
+      const catNormalized = normalizeArabicCategory(it.cat);
+      const aliasGroups = {
+        "علب": ["علب", "علبه"],
+        "زاوية": ["زاويه"],
+        "مواسير": ["ماسوره", "مواسير", "بايب", "pipe"],
+        "خوصة": ["خوصه", "خوص"],
+        "صاج": ["صاج"],
+        "كمر": ["كمر"],
+        "كبوستة": ["كبوسته", "كبوست", "كبوستهتركي"]
+      };
+      const aliases = aliasGroups[quickTerm] || [normalizeArabicCategory(quickTerm)];
+      const matchQuick = !quickTerm || aliases.some(alias => catNormalized.includes(alias) || fullNormalized.includes(alias)) || (quickTerm === "مواسير" && isPipeProduct(it));
       const matchCat = quickTerm ? matchQuick : (!cat || it.cat === cat);
-      const normalizedQuery = normalizeProductSearch(qName);
       const normalizedItemName = normalizeProductSearch(itemName);
       const normalizedFullName = normalizeProductSearch(fullLower);
-      const matchName = !qName ||
-        itemName.toLowerCase().includes(qName) ||
-        fullLower.includes(qName) ||
-        (normalizedQuery && (normalizedItemName.includes(normalizedQuery) || normalizedFullName.includes(normalizedQuery))) ||
-        String(it.code).includes(qName);
+      const dimensionKeys = getProductDimensionKeys(itemSize || fullLower);
+      const dimensionMatch = numericQuery && !explicitCodeQuery && dimensionKeys.includes(dimensionSearchKey);
+      const numericTokenMatch = decimalQuery && getProductNumericTokens(itemSize || fullLower).includes(numericSearchValue);
+
+      // عند كتابة "46" نبحث عن المقاس 4*6 أولاً ونمنع ظهور أكواد مثل 146 و246.
+      // للبحث عن رقم الصنف نفسه اكتب "كود 46".
+      const exactCodeMatch = numericQuery && (
+        explicitCodeQuery
+          ? String(it.code).trim() === numericSearchValue
+          : (!explicitDimensionQuery && !hasExactDimensionInCatalogue && String(it.code).trim() === numericSearchValue)
+      );
+
+      const matchName = !qName || (
+        numericQuery
+          ? (dimensionMatch || exactCodeMatch)
+          : decimalQuery
+            ? numericTokenMatch
+            : (
+                itemName.toLowerCase().includes(qName) ||
+                fullLower.includes(qName) ||
+                (normalizedQuery && (normalizedItemName.includes(normalizedQuery) || normalizedFullName.includes(normalizedQuery)))
+              )
+      );
       const matchSize = !qSize || itemSize.toLowerCase().includes(qSize) || fullLower.includes(qSize);
       const available = isItemAvailable(it);
       const matchStock = stockFilterMode === "all" || (stockFilterMode === "available" && available) || (stockFilterMode === "unavailable" && !available);
@@ -2067,19 +2287,22 @@
   }
 
   function addToCart(code) {
+    if (cartEditMode) {
+      alert("احفظ تعديلات القائمة أولاً قبل إضافة صنف جديد.");
+      return;
+    }
     const item = items.find(i => Number(i.code) === Number(code));
     if (!item) return;
     pendingCartItemCode = item.code;
     document.getElementById("quantityItemName").textContent = item.name;
-    document.getElementById("newItemQty").value = "1";
-    document.getElementById("newItemUnit").value = "عدد";
+    CART_UNITS.forEach(unit => {
+      const input = document.getElementById(CART_UNIT_INPUTS[unit]);
+      if (input) input.value = unit === "عدد" ? "1" : "0";
+    });
     document.getElementById("quantityModal").classList.add("open");
     document.getElementById("searchResults")?.setAttribute("hidden", "");
-    const qtyInput = document.getElementById("newItemQty");
-    if (qtyInput) {
-      qtyInput.focus();
-      qtyInput.select();
-    }
+    const qtyInput = document.getElementById(CART_UNIT_INPUTS["عدد"]);
+    if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
   }
 
   function closeQuantityModal() {
@@ -2087,75 +2310,181 @@
     pendingCartItemCode = null;
   }
 
+  function readNewItemQuantities() {
+    const quantities = {};
+    for (const unit of CART_UNITS) {
+      const input = document.getElementById(CART_UNIT_INPUTS[unit]);
+      const raw = String(input?.value ?? "").trim();
+      if (!raw) continue;
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value < 0) {
+        throw new Error("أدخل كمية صحيحة في خانة " + unit);
+      }
+      if (value > 0) quantities[unit] = value;
+    }
+    if (!Object.keys(quantities).length) throw new Error("أدخل كمية واحدة على الأقل");
+    return quantities;
+  }
+
+  function getCartQuantities(item) {
+    const quantities = {};
+    if (item && item.quantities && typeof item.quantities === "object") {
+      CART_UNITS.forEach(unit => {
+        const value = Number(item.quantities[unit]);
+        if (Number.isFinite(value) && value > 0) quantities[unit] = value;
+      });
+      return quantities;
+    }
+    // Compatibility with cart entries created by the previous single-unit version.
+    if (item && item.qty !== undefined) {
+      const value = Number(item.qty);
+      const unit = CART_UNITS.includes(item.unit) ? item.unit : "عدد";
+      if (Number.isFinite(value) && value > 0) quantities[unit] = value;
+    }
+    return quantities;
+  }
+
+  function formatCartQuantities(item) {
+    const quantities = getCartQuantities(item);
+    return ["طرد", "عدد", "طن", "كجم", "لوح"].filter(unit => quantities[unit] > 0)
+      .map(unit => `${quantities[unit]} ${unit}`).join(" + ");
+  }
+
   function confirmAddToCart() {
     const item = items.find(i => Number(i.code) === Number(pendingCartItemCode));
-    const qty = parseFloat(document.getElementById("newItemQty")?.value);
-    const unit = document.getElementById("newItemUnit")?.value || "";
     if (!item) return closeQuantityModal();
-    if (!Number.isFinite(qty) || qty <= 0) { alert("أدخل كمية صحيحة"); return; }
+    let quantities;
+    try { quantities = readNewItemQuantities(); }
+    catch (error) { alert(error.message); return; }
+
     const existing = cart.find(c => Number(c.code) === Number(item.code));
-    if (existing) { existing.qty = (parseFloat(existing.qty) || 0) + qty; existing.unit = unit; }
-    else cart.push({ code: item.code, name: item.name, qty, unit });
+    if (existing) {
+      const merged = getCartQuantities(existing);
+      CART_UNITS.forEach(unit => {
+        if (quantities[unit]) merged[unit] = (Number(merged[unit]) || 0) + quantities[unit];
+      });
+      existing.quantities = merged;
+      delete existing.qty;
+      delete existing.unit;
+    } else {
+      cart.push({ code: item.code, name: item.name, quantities });
+    }
+    cartEditMode = false;
     closeQuantityModal();
     renderCart();
     syncInvoice();
   }
 
-  function editCartItem(idx) {
-    const row = document.querySelector(`[data-cart-index="${idx}"]`);
-    if (!row) return;
-    const c = cart[idx];
-    row.innerHTML = `
-      <div class="sel-edit-name"><b>${idx + 1}.</b> ${escapeHtml(c.name)}</div>
-      <div class="sel-edit-controls">
-        <input type="number" min="0.1" step="any" value="${escapeHtml(String(c.qty))}" id="cartQty_${idx}" class="qty-input" aria-label="الكمية المطلوبة">
-        <select id="cartUnit_${idx}" class="unit-select" aria-label="وحدة القياس">
-          ${["عدد","طرد","طن","كجم","لوح",""].map(u => `<option value="${u}" ${c.unit === u ? "selected" : ""}>${u || "بدون وحدة"}</option>`).join("")}
-        </select>
-        <button class="btn-add" onclick="saveCartItem(${idx})">حفظ</button>
-        <button class="btn-remove" onclick="renderCart()">إلغاء</button>
-      </div>`;
-    const input = document.getElementById(`cartQty_${idx}`);
-    if (input) { input.focus(); input.select(); }
+  let cartEditMode = false;
+
+  function startCartEdit() {
+    if (!cart.length) return;
+    cartEditMode = true;
+    renderCart();
   }
 
-  function saveCartItem(idx) {
-    const qty = parseFloat(document.getElementById(`cartQty_${idx}`)?.value);
-    const unit = document.getElementById(`cartUnit_${idx}`)?.value ?? "عدد";
-    if (!Number.isFinite(qty) || qty <= 0) { alert("أدخل كمية صحيحة"); return; }
-    cart[idx].qty = qty;
-    cart[idx].unit = unit;
+  function saveAllCartEdits() {
+    const container = document.getElementById("cartContainer");
+    const updated = [];
+    for (let index = 0; index < cart.length; index++) {
+      const row = container.querySelector(`[data-cart-index="${index}"]`);
+      if (!row) continue;
+      const quantities = {};
+      for (const unit of CART_UNITS) {
+        const input = row.querySelector(`[data-cart-unit="${unit}"]`);
+        const raw = String(input?.value ?? "").trim();
+        if (!raw) continue;
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < 0) {
+          alert("أدخل كمية صحيحة للصنف: " + cart[index].name);
+          input?.focus();
+          return;
+        }
+        if (value > 0) quantities[unit] = value;
+      }
+      if (!Object.keys(quantities).length) {
+        alert("أدخل كمية واحدة على الأقل للصنف: " + cart[index].name + "، أو احذفه من زر حذف.");
+        return;
+      }
+      updated.push({ ...cart[index], quantities });
+    }
+    cart = updated;
+    cartEditMode = false;
     renderCart();
     syncInvoice();
+    alert("تم حفظ تعديلات قائمة الأصناف.");
   }
 
   function removeFromCart(idx) {
+    // Preserve unsaved edits in the other rows when deleting an item in edit-all mode.
+    if (cartEditMode) {
+      const container = document.getElementById("cartContainer");
+      for (let index = 0; index < cart.length; index++) {
+        if (index === idx) continue;
+        const row = container?.querySelector(`[data-cart-index="${index}"]`);
+        if (!row) continue;
+        const quantities = {};
+        let invalid = false;
+        for (const unit of CART_UNITS) {
+          const input = row.querySelector(`[data-cart-unit="${unit}"]`);
+          const raw = String(input?.value ?? "").trim();
+          if (!raw) continue;
+          const value = Number(raw);
+          if (!Number.isFinite(value) || value < 0) { invalid = true; break; }
+          if (value > 0) quantities[unit] = value;
+        }
+        if (!invalid && Object.keys(quantities).length) cart[index].quantities = quantities;
+      }
+    }
     cart.splice(idx, 1);
+    if (!cart.length) cartEditMode = false;
     renderCart();
     syncInvoice();
   }
 
   function clearCart() {
     cart = [];
+    cartEditMode = false;
     renderCart();
     syncInvoice();
   }
 
   function renderCart() {
     const container = document.getElementById("cartContainer");
-    if (cart.length === 0) {
+    const toolbar = document.getElementById("cartToolbar");
+    const editButton = document.getElementById("cartEditAllBtn");
+    const saveButton = document.getElementById("cartSaveAllBtn");
+    if (toolbar) toolbar.hidden = cart.length === 0;
+    if (editButton) editButton.hidden = cartEditMode || cart.length === 0;
+    if (saveButton) saveButton.hidden = !cartEditMode || cart.length === 0;
+    if (container) container.classList.toggle("is-editing", cartEditMode);
+
+    if (!cart.length) {
       container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:0.86rem;padding:12px;">لم يتم إضافة أصناف بعد — اختر أصنافاً من القائمة</div>';
       return;
     }
-    container.innerHTML = cart.map((c, idx) => `
-      <div class="sel-row sel-row-editable" data-cart-index="${idx}">
-        <div class="sel-item-details"><b>${idx + 1}.</b> <span>${escapeHtml(c.name)}</span><small>الكمية المطلوبة: <b>${escapeHtml(String(c.qty))} ${escapeHtml(c.unit || "")}</b></small></div>
-        <div class="sel-actions">
-          <button class="btn-edit-cart" onclick="editCartItem(${idx})">✎ تعديل</button>
-          <button class="btn-remove" onclick="removeFromCart(${idx})">حذف</button>
-        </div>
-      </div>
-    `).join("");
+
+    container.innerHTML = cart.map((item, index) => {
+      const quantities = getCartQuantities(item);
+      const summary = formatCartQuantities(item);
+      if (cartEditMode) {
+        const fields = CART_UNITS.map(unit => `
+          <label class="cart-edit-field">${unit}
+            <input type="number" min="0" step="any" inputmode="decimal" data-cart-unit="${unit}" value="${quantities[unit] ?? ""}" placeholder="0" aria-label="كمية ${unit} للصنف ${escapeHtml(item.name)}">
+          </label>`).join("");
+        return `
+          <div class="sel-row sel-row-editable sel-row-editing" data-cart-index="${index}">
+            <div class="sel-item-details"><b>${index + 1}.</b> <span>${escapeHtml(item.name)}</span></div>
+            <div class="cart-edit-fields">${fields}</div>
+            <div class="sel-actions"><button type="button" class="btn-remove" onclick="removeFromCart(${index})">حذف الصنف</button></div>
+          </div>`;
+      }
+      return `
+        <div class="sel-row sel-row-editable" data-cart-index="${index}">
+          <div class="sel-item-details"><b>${index + 1}.</b> <span>${escapeHtml(item.name)}</span><small class="cart-qty-summary">الكمية المطلوبة: <b>${escapeHtml(summary)}</b></small></div>
+          <div class="sel-actions"><button type="button" class="btn-remove" onclick="removeFromCart(${index})">حذف</button></div>
+        </div>`;
+    }).join("");
   }
 
   function getCompanyBranchMaps() {
@@ -2264,7 +2593,7 @@
     for (let i = 0; i < minRows; i++) {
       const c = cart[i];
       if (c) {
-        const qtyDisplay = c.unit ? `${c.qty} ${c.unit}` : `${c.qty}`;
+        const qtyDisplay = formatCartQuantities(c);
         const formattedName = formatInvoiceText(c.name);
         rowsHtml += `
           <tr class="inv-item-row">
@@ -2309,7 +2638,9 @@
   function getSavedWhatsAppNumber() {
     const rawNum = (config && config.whatsappPhone) || DEFAULT_CONFIG.whatsappPhone || "";
     let digits = String(rawNum).replace(/[^0-9]/g, "");
-    if (digits.startsWith("01")) digits = "2" + digits;
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (/^01[0125]\d{8}$/.test(digits)) digits = "20" + digits.slice(1);
+    else if (/^1[0125]\d{8}$/.test(digits)) digits = "20" + digits;
     return digits;
   }
 
@@ -2354,12 +2685,27 @@
     }, 1400);
   }
 
+  function getCustomerPhoneDigits(value) {
+    const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+    const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+    return String(value || "")
+      .replace(/[٠-٩]/g, digit => String(arabicDigits.indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)))
+      .replace(/\D/g, "");
+  }
+
+  function normalizeCustomerPhoneInput(input) {
+    if (!input) return;
+    input.value = getCustomerPhoneDigits(input.value).slice(0, 11);
+  }
+
   function validateClientBeforeSend() {
     const nameInput = document.getElementById("custName");
     const phoneInput = document.getElementById("custPhone");
+    const otherPhoneInput = document.getElementById("custCode");
     const clientName = (nameInput.value || "").trim();
-    const rawPhone = (phoneInput.value || "").trim();
-    const digitsOnly = rawPhone.replace(/[^0-9]/g, "");
+    const digitsOnly = getCustomerPhoneDigits(phoneInput.value);
+    const otherDigits = getCustomerPhoneDigits(otherPhoneInput?.value || "");
 
     if (!clientName) {
       alert("اسم العميل مطلوب ولا يمكن الإرسال بدونه.");
@@ -2367,18 +2713,20 @@
       return false;
     }
 
-    if (!digitsOnly) {
-      alert("رقم تليفون العميل مطلوب ولا يمكن الإرسال بدونه.");
-      phoneInput.focus();
-      return false;
-    }
-
     if (digitsOnly.length !== 11) {
-      alert("رقم الموبايل يجب أن يكون 11 رقماً بالضبط (لا يقل ولا يزيد عن 11 رقم).");
+      alert("رقم موبايل العميل يجب أن يكون 11 رقماً بالضبط.");
       phoneInput.focus();
       return false;
     }
 
+    if (otherDigits && otherDigits.length !== 11) {
+      alert("رقم الموبايل الإضافي يجب أن يكون 11 رقماً بالضبط، أو اتركه فارغاً.");
+      otherPhoneInput.focus();
+      return false;
+    }
+
+    phoneInput.value = digitsOnly;
+    if (otherPhoneInput && otherDigits) otherPhoneInput.value = otherDigits;
     return true;
   }
 
@@ -2402,21 +2750,29 @@
       return;
     }
 
-    const msgText = buildWhatsAppMessage();
-    const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(msgText)}`;
+    const msgText = [
+      "السلام عليكم، أرسل لكم طلب أوردر من تطبيق الأصيل والفرج ستيل.",
+      buildWhatsAppMessage()
+    ].filter(Boolean).join("\n");
+    const shareText = [
+      "طلب أوردر - شركة الأصيل والفرج ستيل",
+      `رقم الشركة المستهدف: ${targetPhone}`,
+      msgText
+    ].filter(Boolean).join("\n");
     const oldText = sendBtn ? sendBtn.innerHTML : "";
 
     if (sendBtn) {
       sendBtn.disabled = true;
       sendBtn.style.opacity = "0.7";
-      sendBtn.innerHTML = "<span>⏳ جاري تجهيز صورة الطلب...</span>";
+      sendBtn.innerHTML = "<span>⏳ جاري تجهيز وإرفاق صورة الفاتورة...</span>";
     }
 
     try {
       syncInvoice();
-      noteEl.style.display = "block";
-      noteEl.textContent = "جاري تجهيز صورة الطلب لإرفاقها بواتساب...";
-
+      if (noteEl) {
+        noteEl.style.display = "block";
+        noteEl.textContent = "جاري تجهيز صورة الطلب لإرفاقها مع بيانات العميل...";
+      }
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
       const area = document.getElementById("invoiceCaptureArea");
@@ -2434,42 +2790,68 @@
           ? resolve(result)
           : reject(new Error("فشل إنشاء صورة الطلب.")), "image/png");
       });
+      const file = new File([blob], "talab.png", {
+        type: "image/png",
+        lastModified: Date.now()
+      });
 
-      const imageFile = new File([blob], "talab.png", { type: "image/png" });
+      // أفضل مسار: نسخ صورة الفاتورة للحافظة ثم فتح محادثة الشركة مباشرةً.
+      // في WhatsApp يلصق العميل الصورة (Ctrl+V على الكمبيوتر أو لصق على الهاتف) ثم يرسلها.
+      let copiedToClipboard = false;
+      if (navigator.clipboard && typeof navigator.clipboard.write === "function" &&
+          typeof window.ClipboardItem === "function") {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob })
+          ]);
+          copiedToClipboard = true;
+        } catch (clipboardError) {
+          console.warn("Clipboard image share unavailable:", clipboardError);
+        }
+      }
 
-      // إذا كان المتصفح يدعم مشاركة الملفات، أرسل الصورة والنص معاً إلى قائمة المشاركة
-      // ليختار المستخدم WhatsApp. لا يمكن إرفاق صورة تلقائياً عبر wa.me.
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+      if (copiedToClipboard) {
+        openWhatsAppChatDirect(targetPhone, msgText);
+        if (noteEl) {
+          noteEl.textContent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+            ? "تم نسخ صورة الفاتورة. في محادثة الشركة اضغط مطولاً في خانة الكتابة ثم اختر لصق، وبعد ظهور الصورة اضغط إرسال."
+            : "تم نسخ صورة الفاتورة وفتح محادثة الشركة. اضغط Ctrl+V داخل واتساب لإرفاق الصورة، ثم اضغط إرسال.";
+        }
+        return;
+      }
+
+      // مشاركة الملف مباشرةً من الهاتف/المتصفح عند دعم Web Share للملفات.
+      // لا يستطيع المتصفح تحديد مستلم WhatsApp تلقائياً؛ اختر رقم الشركة من شاشة المشاركة.
+      if (navigator.share && typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: "صورة الطلب",
-          text: msgText,
-          files: [imageFile]
+          files: [file],
+          title: "فاتورة أوردر - الأصيل والفرج ستيل",
+          text: shareText
         });
-        noteEl.textContent = "تم فتح قائمة المشاركة بصورة الطلب ورقم الموبايل واللوكيشن. اختر واتساب ثم أكد الإرسال.";
-      } else {
-        // على المتصفحات التي لا تدعم مشاركة الملفات: نزّل الصورة ثم افتح واتساب
-        // مع النص المختصر، واطلب من المستخدم إرفاق الصورة التي تم تنزيلها.
-        const objectUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = "talab.png";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        if (noteEl) {
+          noteEl.textContent = "تم فتح مشاركة صورة الفاتورة. اختر WhatsApp ثم اختر محادثة رقم الشركة لإرسال الصورة مع بيانات الطلب.";
+        }
+        return;
+      }
 
-        const waTab = window.open(waUrl, "_blank");
-        if (!waTab) window.location.href = waUrl;
-
-        noteEl.textContent = "تم تنزيل صورة الطلب باسم talab.png وفتح واتساب بالرقم واللوكيشن. أرفق صورة talab.png في المحادثة ثم اضغط إرسال؛ هذا المتصفح لا يدعم إرفاق الصورة تلقائياً.";
+      // آخر حل للأجهزة التي لا تدعم مشاركة/نسخ الصور: تنزيل يدوي مع فتح المحادثة.
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "talab.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      openWhatsAppChatDirect(targetPhone, msgText);
+      if (noteEl) {
+        noteEl.textContent = "متصفحك لا يدعم إرفاق الصورة مباشرةً. تم تنزيل talab.png وفتح محادثة الشركة؛ أرفق الصورة يدويًا ثم أرسل.";
       }
     } catch (error) {
       console.error("sendInvoiceAsImage error:", error);
-      if (error && error.name === "AbortError") {
-        noteEl.textContent = "تم إلغاء المشاركة. لم يتم إرسال الطلب.";
-      } else {
-        noteEl.textContent = "تعذر مشاركة صورة الطلب: " + (error && error.message ? error.message : "خطأ غير معروف") + ".";
-      }
+      if (noteEl) noteEl.textContent = "تعذر تجهيز أو مشاركة صورة الطلب: " + (error && error.message ? error.message : "خطأ غير معروف") + ".";
+      else alert("تعذر تجهيز أو مشاركة صورة الطلب: " + (error && error.message ? error.message : "خطأ غير معروف"));
     } finally {
       if (sendBtn) {
         sendBtn.disabled = false;
@@ -3391,9 +3773,13 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
 
   const origGetWa = window.getSavedWhatsAppNumber;
   window.getSavedWhatsAppNumber = function() {
-    const cfg = (typeof config !== "undefined" && (config.whatsappNumber || config.waNumber || config.adminPhone)) || "";
+    const cfg = (typeof config !== "undefined" && (config.whatsappPhone || config.whatsappNumber || config.waNumber || config.adminPhone)) || "";
     const saved = (typeof origGetWa === "function" ? origGetWa() : "") || "";
-    return String(cfg || saved || "").replace(/[^0-9]/g, "");
+    let digits = String(cfg || saved || "").replace(/[^0-9]/g, "");
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (/^01[0125]\d{8}$/.test(digits)) digits = "20" + digits.slice(1);
+    else if (/^1[0125]\d{8}$/.test(digits)) digits = "20" + digits;
+    return digits;
   };
 
   window.addEventListener("DOMContentLoaded", function() {
