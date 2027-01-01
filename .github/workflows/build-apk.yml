@@ -51,6 +51,12 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Generate AlAsil branded Android app icon
+        run: |
+          mkdir -p assets
+          cp Logo.png assets/logo.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#30358E' --splashBackgroundColor '#30358E'
+
       - name: Configure Android release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
