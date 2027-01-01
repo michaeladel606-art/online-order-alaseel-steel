@@ -2815,6 +2815,31 @@
 
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
+      // Native Capacitor Android: use the Android share sheet with a real cached PNG file.
+      const isCapacitorNative = !!(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+      );
+      if (isCapacitorNative) {
+        if (typeof window.shareInvoiceNative !== "function") {
+          throw new Error("تعذر تحميل خدمة مشاركة صورة الفاتورة داخل التطبيق. يرجى تحديث نسخة التطبيق.");
+        }
+        try {
+          await window.shareInvoiceNative(blob, shareText + "\\n\\nرقم الشركة: " + targetPhone);
+          if (noteEl) {
+            noteEl.textContent = "تم فتح قائمة المشاركة بصورة الفاتورة وبيانات الطلب. اختر WhatsApp ثم اختر محادثة الشركة.";
+          }
+          return;
+        } catch (nativeShareError) {
+          if (nativeShareError && nativeShareError.name === "AbortError") {
+            if (noteEl) noteEl.textContent = "تم إلغاء المشاركة.";
+            return;
+          }
+          throw nativeShareError;
+        }
+      }
+
       // على الموبايل: افتح قائمة المشاركة الأصلية أولاً، بالصورة ونص الطلب معاً.
       // يختار العميل WhatsApp ثم محادثة رقم الشركة؛ لا يحتاج إلى نسخ أو لصق.
       if (isMobileDevice && navigator.share && typeof navigator.canShare === "function" &&
