@@ -1643,7 +1643,7 @@
     
 
     <button class="btn-whatsapp" id="sendBtn" onclick="window.sendInvoiceAsImage()">
-      <span>🖼️ إرسال الفاتورة كصورة على واتساب</span>
+      <span>إرسال الطلب على واتساب</span>
     </button>
 
     <div class="status-note" id="statusNote" style="display: block;">تم تحديث الأصناف بنجاح من Google Sheet (387 صنف).</div>
@@ -2805,6 +2805,7 @@
   function sendInvoiceAsImage() {
     const sendBtn = document.getElementById("sendBtn");
     const noteEl = document.getElementById("statusNote");
+    const oldButtonHtml = sendBtn ? sendBtn.innerHTML : "";
     if (!Array.isArray(cart) || cart.length === 0) {
       alert("أضف صنفاً واحداً على الأقل إلى الطلب أولاً.");
       return;
@@ -2845,7 +2846,7 @@
       if (sendBtn) {
         sendBtn.disabled = false;
         sendBtn.style.opacity = "";
-        sendBtn.innerHTML = "إرسال الطلب";
+        sendBtn.innerHTML = oldButtonHtml;
       }
     }
   }
