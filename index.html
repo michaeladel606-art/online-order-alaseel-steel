@@ -2754,11 +2754,8 @@
       "السلام عليكم، أرسل لكم طلب أوردر من تطبيق الأصيل والفرج ستيل.",
       buildWhatsAppMessage()
     ].filter(Boolean).join("\n");
-    const shareText = [
-      "طلب أوردر - شركة الأصيل والفرج ستيل",
-      `رقم الشركة المستهدف: ${targetPhone}`,
-      msgText
-    ].filter(Boolean).join("\n");
+    // نص مرافق للصورة عند المشاركة من الهاتف.
+    const shareText = msgText;
     const oldText = sendBtn ? sendBtn.innerHTML : "";
 
     if (sendBtn) {
@@ -2795,45 +2792,56 @@
         lastModified: Date.now()
       });
 
-      // أفضل مسار: نسخ صورة الفاتورة للحافظة ثم فتح محادثة الشركة مباشرةً.
-      // في WhatsApp يلصق العميل الصورة (Ctrl+V على الكمبيوتر أو لصق على الهاتف) ثم يرسلها.
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+      // على الموبايل: افتح قائمة المشاركة الأصلية أولاً، بالصورة ونص الطلب معاً.
+      // يختار العميل WhatsApp ثم محادثة رقم الشركة؛ لا يحتاج إلى نسخ أو لصق.
+      if (isMobileDevice && navigator.share && typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "فاتورة أوردر - الأصيل والفرج ستيل",
+            text: shareText
+          });
+          if (noteEl) {
+            noteEl.textContent = `اختر WhatsApp من قائمة المشاركة، ثم اختر محادثة رقم الشركة ${targetPhone}. الصورة وبيانات الطلب مرفقتان معاً.`;
+          }
+          return;
+        } catch (shareError) {
+          if (shareError && shareError.name === "AbortError") {
+            if (noteEl) noteEl.textContent = "تم إلغاء المشاركة.";
+            return;
+          }
+          console.warn("Native file sharing unavailable:", shareError);
+        }
+      }
+
+      // على الكمبيوتر فقط: نسخ الصورة والنص معاً للحافظة.
       let copiedToClipboard = false;
-      if (navigator.clipboard && typeof navigator.clipboard.write === "function" &&
+      if (!isMobileDevice && navigator.clipboard && typeof navigator.clipboard.write === "function" &&
           typeof window.ClipboardItem === "function") {
         try {
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob })
-          ]);
+          const clipboardItem = new ClipboardItem({
+            "image/png": blob,
+            "text/plain": new Blob([msgText], { type: "text/plain" })
+          });
+          await navigator.clipboard.write([clipboardItem]);
           copiedToClipboard = true;
         } catch (clipboardError) {
-          console.warn("Clipboard image share unavailable:", clipboardError);
+          console.warn("Clipboard text + image copy unavailable:", clipboardError);
         }
       }
 
       if (copiedToClipboard) {
         openWhatsAppChatDirect(targetPhone, msgText);
         if (noteEl) {
-          noteEl.textContent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-            ? "تم نسخ صورة الفاتورة. في محادثة الشركة اضغط مطولاً في خانة الكتابة ثم اختر لصق، وبعد ظهور الصورة اضغط إرسال."
-            : "تم نسخ صورة الفاتورة وفتح محادثة الشركة. اضغط Ctrl+V داخل واتساب لإرفاق الصورة، ثم اضغط إرسال.";
+          noteEl.textContent = "تم نسخ بيانات الطلب وصورة الفاتورة معاً. افتح محادثة الشركة والصق المحتوى لإرساله.";
         }
         return;
       }
 
-      // مشاركة الملف مباشرةً من الهاتف/المتصفح عند دعم Web Share للملفات.
-      // لا يستطيع المتصفح تحديد مستلم WhatsApp تلقائياً؛ اختر رقم الشركة من شاشة المشاركة.
-      if (navigator.share && typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "فاتورة أوردر - الأصيل والفرج ستيل",
-          text: shareText
-        });
-        if (noteEl) {
-          noteEl.textContent = "تم فتح مشاركة صورة الفاتورة. اختر WhatsApp ثم اختر محادثة رقم الشركة لإرسال الصورة مع بيانات الطلب.";
-        }
-        return;
-      }
+      // تنزيل احتياطي فقط للمتصفحات التي لا تدعم مشاركة الملفات على الهاتف أو الكمبيوتر.
 
       // آخر حل للأجهزة التي لا تدعم مشاركة/نسخ الصور: تنزيل يدوي مع فتح المحادثة.
       const objectUrl = URL.createObjectURL(blob);
