@@ -1541,6 +1541,23 @@
   </div>
   <div style="font-size:.72rem;color:#64748b;text-align:center;margin-top:5px;">تحميل أحدث نسخة مباشرة من الموقع.</div>
 </section>
+<script>
+(function () {
+  function hideDownloadInsideNativeApp() {
+    try {
+      const cap = window.Capacitor;
+      const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+      if (isNative) {
+        const section = document.getElementById("appDownloadSection");
+        if (section) section.style.display = "none";
+      }
+    } catch (e) {}
+  }
+  hideDownloadInsideNativeApp();
+  document.addEventListener("DOMContentLoaded", hideDownloadInsideNativeApp);
+  setTimeout(hideDownloadInsideNativeApp, 300);
+})();
+</script>
 
 <div class="container">
   <!-- قائمة الأصناف -->
