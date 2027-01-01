@@ -1548,7 +1548,7 @@
       const cap = window.Capacitor;
       const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
       if (isNative) {
-        const section = document.getElementById("appDownloadSection");
+        const section = document.getElementById("android-download-card");
         if (section) section.style.display = "none";
       }
     } catch (e) {}
