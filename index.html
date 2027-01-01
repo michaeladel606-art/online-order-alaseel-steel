@@ -2774,7 +2774,35 @@
     input.value = getCustomerPhoneDigits(input.value).slice(0, 11);
   }
 
-  function validateClientBeforeSen  async function sendInvoiceAsImage() {
+  function validateClientBeforeSend() {
+    const nameInput = document.getElementById("custName");
+    const phoneInput = document.getElementById("custPhone");
+    const otherPhoneInput = document.getElementById("custCode");
+    const clientName = (nameInput.value || "").trim();
+    const digitsOnly = getCustomerPhoneDigits(phoneInput.value);
+    const otherDigits = getCustomerPhoneDigits(otherPhoneInput?.value || "");
+
+    if (!clientName) {
+      alert("اسم العميل مطلوب ولا يمكن الإرسال بدونه.");
+      nameInput.focus();
+      return false;
+    }
+    if (digitsOnly.length !== 11) {
+      alert("رقم موبايل العميل يجب أن يكون 11 رقماً بالضبط.");
+      phoneInput.focus();
+      return false;
+    }
+    if (otherDigits && otherDigits.length !== 11) {
+      alert("رقم الموبايل الإضافي يجب أن يكون 11 رقماً بالضبط، أو اتركه فارغاً.");
+      otherPhoneInput.focus();
+      return false;
+    }
+    phoneInput.value = digitsOnly;
+    if (otherPhoneInput && otherDigits) otherPhoneInput.value = otherDigits;
+    return true;
+  }
+
+  async function sendInvoiceAsImage() {
     const sendBtn = document.getElementById("sendBtn");
     const noteEl = document.getElementById("statusNote");
     if (!Array.isArray(cart) || cart.length === 0) {
@@ -2810,7 +2838,9 @@
         helper.style.pointerEvents = "none";
         helper.style.left = "-9999px";
         document.body.appendChild(helper);
-        helper.focus(); helper.select(); helper.setSelectionRange(0, helper.value.length);
+        helper.focus();
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
         try { copied = document.execCommand("copy"); } catch (copyError) { console.warn(copyError); }
         helper.remove();
       }
@@ -2823,28 +2853,12 @@
     } catch (error) {
       console.error("sendInvoiceAsImage text-only error:", error);
       const message = error && error.message ? error.message : "خطأ غير معروف";
-      if (noteEl) { noteEl.style.display = "block"; noteEl.textContent = message; }
-      else alert(message);
-    } finally {
-      if (sendBtn) { sendBtn.disabled = false; sendBtn.style.opacity = ""; sendBtn.innerHTML = oldText; }
-    }
-  }
-= URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = "talab.png";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
-      openWhatsAppChatDirect(targetPhone, msgText);
       if (noteEl) {
-        noteEl.textContent = "متصفحك لا يدعم إرفاق الصورة مباشرةً. تم تنزيل talab.png وفتح محادثة الشركة؛ أرفق الصورة يدويًا ثم أرسل.";
+        noteEl.style.display = "block";
+        noteEl.textContent = message;
+      } else {
+        alert(message);
       }
-    } catch (error) {
-      console.error("sendInvoiceAsImage error:", error);
-      if (noteEl) noteEl.textContent = "تعذر تجهيز أو مشاركة صورة الطلب: " + (error && error.message ? error.message : "خطأ غير معروف") + ".";
-      else alert("تعذر تجهيز أو مشاركة صورة الطلب: " + (error && error.message ? error.message : "خطأ غير معروف"));
     } finally {
       if (sendBtn) {
         sendBtn.disabled = false;
