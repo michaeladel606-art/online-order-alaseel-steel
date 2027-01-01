@@ -2677,17 +2677,20 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val)}`;
   }
 
-  function buildWhatsAppMessage() {
+  function buildWhatsAppMessage(orderItems) {
+    const itemsForMessage = Array.isArray(orderItems) ? orderItems : [];
     const lines = [
-      "طلب أوردر جديد - الأصيل والفرج ستيل",
-      "━━━━━━━━━━━━━━━━━━",
-      "الأصناف والكميات:"
+      "طلب أوردر من شركة الأصيل والفرج ستيل",
+      "━━━━━━━━━━━━━━━━━━"
     ];
-    cart.forEach((item, index) => {
+    itemsForMessage.forEach((item, index) => {
+      const itemName = String(item?.name || item?.itemName || "صنف").trim();
       const quantities = formatCartQuantities(item) || "الكمية غير محددة";
-      lines.push(`${index + 1}) ${String(item.name || "صنف").trim()}`);
-      lines.push(`   الكمية: ${quantities}`);
+      lines.push(`${index + 1}) ${itemName} — الكمية: ${quantities}`);
     });
+    if (!itemsForMessage.length) {
+      throw new Error("لم يتم العثور على بنود الطلب. ارجع لقائمة الأصناف وتأكد أن البنود ما زالت مضافة.");
+    }
     lines.push("━━━━━━━━━━━━━━━━━━", "بيانات العميل:");
     const value = id => (document.getElementById(id)?.value || "").trim();
     const customerName = value("custName");
@@ -2707,9 +2710,9 @@
     if (schedule) lines.push(`موعد التحميل: ${schedule}`);
     if (orderDate) lines.push(`تاريخ الطلب: ${orderDate}`);
     if (mapUrl) lines.push(`موقع العميل: ${mapUrl}`);
-    lines.push("━━━━━━━━━━━━━━━━━━", "تم إرسال الطلب من تطبيق الأصيل والفرج ستيل.");
     return lines.join("\n");
   }
+
   function getSavedWhatsAppNumber() {
     const rawNum = (config && config.whatsappPhone) || DEFAULT_CONFIG.whatsappPhone || "";
     let digits = String(rawNum).replace(/[^0-9]/g, "");
@@ -2818,9 +2821,15 @@
     }
 
     try {
-      syncInvoice();
-      const msgText = buildWhatsAppMessage();
+      // Snapshot the selected cart before refreshing invoice UI.
+      const orderItems = cart.map(item => ({
+        ...item,
+        quantities: getCartQuantities(item)
+      }));
+      if (!orderItems.length) throw new Error("قائمة الأصناف فارغة؛ أضف البنود أولاً.");
+      const msgText = buildWhatsAppMessage(orderItems);
       if (!msgText || !msgText.trim()) throw new Error("تعذر تجهيز بنود الطلب.");
+      syncInvoice();
       if (sendBtn) {
         sendBtn.disabled = true;
         sendBtn.style.opacity = "0.7";
