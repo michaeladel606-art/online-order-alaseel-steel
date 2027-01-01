@@ -2826,7 +2826,7 @@
           throw new Error("تعذر تحميل خدمة مشاركة صورة الفاتورة داخل التطبيق. يرجى تحديث نسخة التطبيق.");
         }
         try {
-          await window.shareInvoiceNative(blob, shareText + "\\n\\nرقم الشركة: " + targetPhone);
+          await window.shareInvoiceNative(blob, shareText + "\n\nرقم الشركة: " + targetPhone);
           if (noteEl) {
             noteEl.textContent = "تم فتح قائمة المشاركة بصورة الفاتورة وبيانات الطلب. اختر WhatsApp ثم اختر محادثة الشركة.";
           }
