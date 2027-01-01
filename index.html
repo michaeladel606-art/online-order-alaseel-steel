@@ -555,7 +555,7 @@
     .selected-preview.is-editing { max-height:420px; }
     .cart-qty-summary { display:flex; gap:5px 10px; flex-wrap:wrap; margin-top:4px; }
     .cart-qty-summary span { white-space:nowrap; }
-    .cart-edit-fields, .multi-qty-grid { display:grid; grid-template-columns:repeat(5, minmax(65px, 1fr)); gap:7px; width:100%; margin-top:8px; }
+    .cart-edit-fields, .multi-qty-grid { display:grid; grid-template-columns:repeat(3, minmax(65px, 1fr)); gap:7px; width:100%; margin-top:8px; }
     .cart-edit-field, .multi-qty-field { display:flex; flex-direction:column; gap:3px; font-size:.76rem; color:#475569; font-weight:800; }
     .cart-edit-field input, .multi-qty-field input { min-width:0; width:100%; padding:6px 4px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:800; }
     .multi-qty-note { background:#f0fdfa; color:#115e59; border:1px solid #99f6e4; border-radius:8px; padding:8px; margin:8px 0; font-size:.82rem; }
@@ -1269,10 +1269,21 @@
 
     .search-box.product-search-box { flex-direction:row; align-items:stretch; }
     .product-search-box input { width:100%; min-width:0; flex:1 1 auto; }
+    .items-card-header { align-items:center; }
+    .items-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-wrap:wrap; }
+    .items-header-actions .admin-btn { white-space:nowrap; }
+    .search-mode-row { display:flex; align-items:center; justify-content:flex-start; margin:10px 0 6px; }
     .search-keyboard-toggle {
       flex:0 0 auto; min-width:64px; padding:0 12px; border:1px solid var(--border);
       border-radius:9px; background:#eff6ff; color:var(--primary); font-weight:800;
-      cursor:pointer; min-height:40px; white-space:nowrap;
+      cursor:pointer; min-height:38px; white-space:nowrap;
+    }
+    @media (max-width:560px) {
+      .items-card-header { align-items:stretch; }
+      .items-header-actions { width:100%; justify-content:space-between; }
+      .items-header-actions .admin-btn { flex:1 1 auto; font-size:.82rem; padding:8px 9px; }
+      .search-mode-row { margin-top:8px; }
+      .search-keyboard-toggle { min-height:35px; min-width:58px; }
     }
     .search-keyboard-toggle:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
     .search-results { position:absolute; top:calc(100% + 3px); right:0; left:0; z-index:80; max-height:300px; overflow:auto; background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,.14); padding:5px; }
@@ -1523,39 +1534,29 @@
 <div class="container">
   <!-- قائمة الأصناف -->
   <div class="card">
-    <div class="card-title" style="gap:8px; flex-wrap:wrap;">
-      <div style="display:flex; align-items:center; gap:8px;">
+    <div class="card-title items-card-header" style="gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
         <span>📦 اختر الأصناف المطلوبة</span>
-        <span id="itemsCount" style="font-size:0.8rem; color:var(--muted); font-weight:700;">عرض 8 صنف</span>
+        <span id="itemsCount" style="font-size:0.8rem; color:var(--muted); font-weight:700;">عرض الأصناف</span>
       </div>
-      <button type="button" class="admin-btn" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" onclick="syncFromGoogleSheet(false)" title="سحب أحدث الأصناف من رابط Google Sheet المحفوظ في إعدادات الإدارة">🔄 تحديث الأصناف</button>
+      <div class="items-header-actions">
+        <button type="button" id="toggleFullItemsBtn" class="admin-btn" aria-expanded="false" aria-controls="fullItemsPanel" onclick="toggleFullItemsList()">📋 قائمة الأصناف</button>
+        <button type="button" class="admin-btn" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" onclick="syncFromGoogleSheet(false)" title="سحب أحدث الأصناف من رابط Google Sheet المحفوظ في إعدادات الإدارة">🔄 تحديث الأصناف</button>
+      </div>
     </div>
 
-    <div class="cat-visual-bar" id="catVisualBar" aria-label="الأقسام الرئيسية">
-      <button type="button" class="cat-thumb-btn" data-quick="علب" onclick="quickFilterByProduct('علب', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAC60lEQVR42u3cvWoUURjG8TODNyOolTcQCwnYSMByC/vUFoKVYGGd3mJLIaQRgoVBKwvBwt7CC1C8glithJDNzszOx3nP+f27pNhNzvN/n3Nm9iMlAAAAAHXRzPVEJ+vzS8vdj+PVYRNWAIHHEKIRfN0iNIKvW4RmrvBXRwcS68n69GJyCZopgxf6fDIMFaGZInzBLyPCEAmaMcMX/PIi9JWgFX5Mtq1338N4s2/4gs+zDbo2QTuFhcijDUYVwHV+LLrm1Q59MNOffwt0kaAd68kQcytoh0w/ytkKWtNfdwu0pr/uFmhNf90t0FquuiEAAbrtG+o/9jaw7RygASrnTin/yP2Hj8L/Dz++fSLA0OBfvHwV8u9/++Z1Simlv7//aICagt+Ef/feg5RSSl+/fCZAn/CjB59S+h++M0BldZ9D8OEEKGHqcwo+jACmvlIBSjvkuQ/gkEcAdU+AneFfXchoRAo+OwGWuhNWO14MIgBqJtvLwGer59kv3vv1Ow0AAoAAIAAIAAKAAHAfYAY+fjib/DkeP3mqAUAA2ALyZswPVJTwARMNAAKAACAACAACgAAgAAgAAoAAIAAIAAKAAASwBAQAAVArRbwlrLa3cWkAEACVbwE1fGhDA0ADlM7ma+J//fxOgBrDXyp4AlQ89QQQPAFqrHsCmPo4ApTwJYy5Tr0GqHzqCSB4AkxBpOCzEyDi4pWA1wIIAAKAACAACAACgAAgAAgAAoAAIAAIAAKgLgGOV4fN1Z/XpxdWKxDX87qepwYAAdBTANtAzPofLMC2fQOxuC3Hdkq7kPf0dxJAC5Q7/YMPgVqgjOnvLMBNFpEg//C7tHfnBrAVlFX9o9wH0AJxq39D76k+WZ9f3vT71dGBJDIJvk9b926AbQ+uDeKFP6gBdjWBNliu7oec0/Y62N0mARHm3eeHHtJHOdnvEoEM0x3u9r06G+3SrosEWOZSbxYBiBAr+MkEIEKM4CcXgBB5Bg4AAACkf5z7Kc38ZVCeAAAAAElFTkSuQmCC" alt=""><span>علب</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="زاوية" onclick="quickFilterByProduct('زاوية', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACtUlEQVR42u3dPW4TQRyGcc9qz0FBnwIpBRXIqVK73xukpkCiQqKgzg3cp05FRCoKJAp6Cg4A4gShWimyvMnsp2d2fk+XFONk3+f/zqxt2ZsNAAAAgLIISz3Q9f72weXux1VzGbIVQOB5CBEEX7YIQfBlixCWCr/ZbSXWk/3N3ewShDmDF/pyMgwVIcwRvuBPI8IQCcKU4Qv+9CL0laASfp50Xe++h/EwNnzBp9kGsU1QzWEh0miDSQVwn58XsXlVQxcz/em3QIwE1VQPhjy3gmrI9GM9W0Fl+stugXrt0392fjHZWj+/f8m2BbpuC+u1Tn8b/Lv3H0at8/nTx+zCb3bbqBeSegsg+PVRC77M4FtC7P6fav0LvpvDbeDYOaA28WVN/CoEODu/GB18G36pwWcpgKkvVADBFyqA4AsVQPCFCiD4ggV4/Jx9G+BQBJ+hAP/+/N28fvN29Drf7r9KtQeVS0AAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEQDLUa/ynXrx8lcXf+fvXDwJMzRSfNroEqXyiqS3AGQAEAAFAABAABAABQAAQAAQAAUAAEAAEAAGwPpJ6Q4ivfS1YgBTeHmULAAFAABAABAABQACUKsBVcxke/7y/uXO1MuIwr8M8NQAIgJ4C2AbyrP/BAnTtG8iLp3Ks5rQLaU9/lABaYL3TP/gQqAXWMf3RAhyziATphx/T3tENYCtYV/VP8jyAFsi3+lt6T/X1/vbh2O+b3VYSiQTfp617N0DX4togv/AHNcBzTaANTlf3Q85pow52T0lAhGX3+aGH9ElO9s+JQIb5Dndj784mu7WLkQCnudVbRAAi5BX8bAIQIY/gZxeAEGkGDgAAAGz+AzWkFqvUrqnWAAAAAElFTkSuQmCC" alt=""><span>زاوية</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="مواسير" onclick="quickFilterByProduct('مواسير', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAECElEQVR42u2cPU7kQBCFbcvnIOAGHIGMGGlCB5MTIUQAIkJLgFYbkRM4RCIm4wjcgICLQLKzsrx22912u6u6vpcxPx7J73uvuj0eigIhhBBCCCFkS+VWH/TUvn1zuv100ZyVagHAcB1AlBhvG4QS422DUG5lfnN+imOeal/fo0NQxjQe07eDIRSEMob5GJ8GhBAIyjXNx/j0IPhCUGG+To2db9/FeLnUfIyX2QZzm6CKQSGS0QarAsA+X5fm+lWFHoz0y2+BORBUa30Y0jkKqpD0o3xGQUX6bbdARfptt0BF+m23QMXpsi0AAIB5c4P61z0GxtYBNAANgAAAAQACAAQACAAQAOSgo+OT4uj4BIctN8Cu2QPChOpc079r9v8gODxWFEXx9fmB67kDMNYGXRCAIVMAuul3gUArGGuAOa1gEYTaUvoZDzTALBAstQIAGB8P2QAQWv/WxwMNYHw81KTf9niotRkteZ2gEYY6F9Nf2ufBumY8KAVgSdoPMGwNgsbxUOdmfh+EFBBoGg+1JuN//f4z+tzt1aW4NtAwHmrp5rtMH3vdEAwp20DyeBB9Q8hc89d635YgSLlZpZKa/qUmDr2/u1OQtI00DUAM87VA8NI+Jx8D4nYBU+Y/Ptz/99j1zZ3zeGMLRJS4Afrpd5n/+HA/aP7Uc0PHldACEtIvfhHoSv2S1yFFAPiaqgECKelPCoBP/cdYW0jbEdAAK6aZUZDZGiAnSap/AEAAYDn9AIBkA+C6whfjfdbSnxSA/smIfbm2f3wJX8TQABHSLDH9ALARBFLNl1r/yQHwGQPXN3ejBrueo/7dEvd18O3VpfOysG/KU38VLDn9IkbA0MlZy7Sh45B+gWuAGBBIMF96+sUvAkMh4A4ghWuAr8+PwfsDu2aG/C6A6le0CByDYEmyUxmvof7VXAcIFalXuA08pGbJDyZSG68l/SIBGANh1+ydt3GR9swAcDWCZLM1pV8FAEPXCrqtgIwAMDUekCEApI4HbfWvHgDGAwCIGQ8a058lAFp3DwCgeDxoTb8JANg9AADjAQDijQfN9W8eAMYDACwaD9rTDwCJdw8AoHg85JB+AFhhPACA8fGgXfx/AOMCAABAAIAAAAEAAgAEAH910ZyV3b/b13fOliL1/er7SQMgAECeADAGdNZ/MABjcwPpksvHKiZdSHb6ZwFAC+Sb/uBFIC2QR/pnAzBEERDIN39Oe89uAEZBXtW/ynUAWkBv9R/kneqn9u176PHm/BQnhBjv09beDTB2cNpAn/lBDTDVBLRBuroPWactWti5IACEbed86CJ9lZX9FAjAEG9xt3R3ttrWbg4EKM1WbxMAAEGX8dEAAAQdxkcHACBkGo4QQgghhFDxA5G/MjPAXnSjAAAAAElFTkSuQmCC" alt=""><span>مواسير</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="خوصة" onclick="quickFilterByProduct('خوصة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADSElEQVR42u2bPU4DMRhEbSvnoOAGdFQgOmr63IDjcIP01HQIKrrcIEUuAlUQirLB6/jn+3bedFAEaefNszcSIRBCCCGEEEK0Env9oZfN2zePe16e14/RLQAU7gOISPHaIESK1wYh9ip//fRAYzOzeX1vDkFsWTyl94OhFITYonyKHwNCCQSxZvkUPx6EuRAkyveZqec99zIeLy2f4m3aINcEqQWFxIYNqgLAe76v5PaVSj+M9du3QA4EqdYfIz6PglSyfrKcoyCxfm0LJNavbYHE+rUtkHhc2gEAAMg7N9C/72Ng6h6AATAAAQACAAQACACQ2rm6vgEA1eKvrm/C7d29aQhWVNWm/Nu7+9+fDxDsd1sMoFb+MQQAIKD8qViEgCOg4erPQWDlOMAAjVdv3QQYoMPqLZsAAwwo35IJAKCD8i1DwBHQefXWjgMMMGD1lkyAAQat3ooJMMDA1VswAQYYvPrRJsAAxsrvbQIAGKz80RCsKN9e8SGE8PX5EUIIzY+BlXLxh5VZLL/Xm8CK1euWLwmAuvJlAUD5wgCwelEAWL0wAFz0hAFA+aIAoHxhAFi9KACsXhgAVi8MgOXyPRTvFgCULwwAyhcFgNULA8DqRQFg9cIA8D2+MAAoXxQAlC8MAKsXBYDVCwPARU8YAJQvCgDKFwaA1dtMt38O3e+2vw/b2upVy+8KgDUIVJU//BK4322HHgfqyh9qgNEmQPmGvgfoaQJWb8wAPU3A6o0aoLUJWL0DA7QyAat3BkBNCHi9c3YE1DoOUL5zA1xiApS/EAPMNQGrX6ABck3A6hcOwDkIuOgt/AiYOg5QviAAfyGgeLEj4BgCIgwAAQACAAQACAAQACAAQACAAABpBMDz+jH+/Xnz+s7TcpTjvo77xAAEAMhMADgGfOq/GICpc4P4yrkeU0u6iO31ZwGABZa7/uJLIBZYxvqzAThFERDYLz/H3tkG4ChYlvqrfA+ABfyq/5DZq37ZvH2f+v366YEmjBQ/x9azDTD14djAX/lFBvjPBNhgnO5L7mkXXezOQQAIfc/50kt6lZv9fyAAQ7vL3aVvZ9Ve7XIgIGNe9boAAAi+im8GACD4KL45AABhs3BCCCGEEELCDxnaO11jz74OAAAAAElFTkSuQmCC" alt=""><span>خوصة</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="صاج" onclick="quickFilterByProduct('صاج', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEK0lEQVR42u2aP04bQRSHvaupqeAKVLhLHYkokajpfQOOww3cUyMlAik1nVPlCkmVC5AiWWvi7OCd8e7M+/P9JCRDge35vvfe7GhWK0IIIYQQQoivdLXe6H77+Mpy5+Vuc9OpFQDgOoToAO9bhA7wvkXoasHf3F5DLDPbh+fFJeiWBA/0ejKUitAtAR/wbUQokaCbEz7g24uQK0EPfJ1JrXfuZrw7FT7gZXaDqZ2gX8JCIqMbzCoAz/m6MpVXX/rPqH75XWCKBP1cb0Z0joK+pPqtZv3uw/7HyygI3qs/hv3p4/vRv+9enlR1gSlHyJMEsFz9A+AYehwLMsQcU4+FwVP1p6r9WLTJkNMFwsp4SqFbkcGlAHNDtyxDN3X+a2j/x+Z6rXz+8lWEDIdjYGwfEKh2350hAN23DAHovmUIWsBrhS5dhkC1+5YhAF2+DEuKEIAuK7UfIUNL8ED/H7zZPQDV3r7amwhAtcuDXlWA4Ut67gDSoDcZAfEX9yJDq7kufhNoWQbJ1S7yHMCCDNqgixJAqwyaoYsVQIMMA/j11eVq9+37/vNxI8iwDHG1r68ux18rvRGk7j5ALRlS0JPnHUplUH0jaPfytF/sGFipDLnQLcig/kbQGKhcGeK5PvtnFS5DsAI9tegpGeaqdu0yqLkRVAopJUMt6NJlCNqrvXTRRX3fhjIE69DV7W9GZHBxI8gz9H+ebP4eLpnuAKfOdcvgXdwIAnybam8iANUuD3pVAcZuBHmTQRr0JiMgdYZvWYZWc138JtCyDJKrXeQ5gAUZtEEXJYBWGTRDFyuABhkG8BfnZ6sfP3/tPx83ggzLEFf7xfnZ6GtuBBmTIQU9Fa0ymLkRFAMrlSEXugUZ1N8IGgOVK0M81+eOdBmCFeipRU/JMFe1a5dBzY2gUkgpGWpBly5D0F7tpYsuKS1lCNaha8uYDC5uBHmGHmc4XDLdAU6d65bBu7gRBPg21d5EAKpdHvSqAozdCPImgzToTUZA6gzfsgyt5rr4TaBlGSRXu8hzAAsyaIMuSgCtMmiGLlYADTJomOsmBJAkg5VqVytACxksQ1ctwJIyeIFuRoC5ZLA2110KkCuDx2p3I8AUGTxDdyVASgbyJz1LgAAEAQgCEAQgCEAQgCAAQQCCAAQBCAIQBCAIQBCAIABBAOJEgLvNTRf/vn14ZrUU5ZDXIU86AEEAkikAY0Bn+y8WIDU3iK68xbFf0i4iu/onCUAXsFv9xZtAuoCN6p8swJhFSCAf/pTuPbkDMApstf5ZzgHoAnpb/5Dsqr7fPr6O/X1zew0JIeBzunV2B0j9c7qBPvhFHeBYJ6AbtGv3Jfu0kzZ2b0mACHXnfOkmfZad/TERkGG5zd2pT2ezPdpNkYC0edSrIgAi6AK/mACIoAP84gIghEzghBBCCCGErH4DhrWfb6TmT1IAAAAASUVORK5CYII=" alt=""><span>صاج</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="كمر" onclick="quickFilterByProduct('كمر', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACkElEQVR42u3dIW8UQRyG8ZtJPweCb4BDQeqqmyBX1Fc1ODSOoOoRK0mq6xpQuH4DRL9IUSSl9NrZuZ3dmZ3f49pc7i7zPvP+Z/dyud0OAAAAQF+EpV7ocry+t9zTOB9OQrMCCLwNIYLg+xYhCL5vEcJS4Q+nxxKbyHh1U1yCUDJ4oS8nQ64IoUT4gl9HhBwJwpzhC359EaZKEIXfJvvWe+phPBwavuDrbIPUJoglLEQdbTCrAK7z2yI1r5j7ZHZ//S2QIkGc68XQ5iiIObsf2xkF0e7vuwWi3d93C0S7v+8WiJarbwhAgLS5of7bHgP7zgEaQAOAACAACIAOOarljbx6/aa7xb/7fasBQAAYAf/yYTjb7IJ/H79pABAABAABQAAQAAQAAbAKVd4Iqu1miQYAAWAEFKXUR6NzfMxcw8e2GgD9HAJL8fbd++TH/vr5wxkABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAAQAAUAAEAAEAAFAABAABAABQAAQAARARXT19fBevvKtAdBeA9T8iyGl3ptfDAEBYAT8x+cvXze74J8+XmgAEAAEAAFAABAABAABsApV3giq7WaJBgABYAQUZcu/yqEBQAAQAAQAAdCGAOfDSXj493h1Y7Ua4nFej/PUACAAJgpgDLRZ/9kC7JsbaIvncowl7ULduz9JAC2w3d2ffQjUAtvY/ckCPGURCeoPP6W9kxvAKNhW9c9yH0ALtFv9f5m8qy/H6/un/j+cHkuikuCntPXkBtj35NqgvfCzGuClJtAG69V9zjntoIPdcxIQYdk5n3tIn+Vk/5IIZCh3uDv06my2S7sUCbDOpd4iAhChreCLCUCENoIvLgAh6gwcAAAA2P0Bp0fXFjlT8xQAAAAASUVORK5CYII=" alt=""><span>كمر</span></button>
-      <button type="button" class="cat-thumb-btn" data-quick="كبوستة" onclick="quickFilterByProduct('كبوستة', this)"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD4UlEQVR42u2dMVLjQBBFrSmdg4AbOCPCtRnx5r4BEUVGTEYRcQPnG5Nt7UabcQMCLsJGoqbEyJoZzYy61e9nxrKh/N//3RIq2O0QQgghhBBCttS1+kYvp9dPPu403R5vOrUAYLgOIDqMtw1Ch/G2QehamX/8+QPHEnX69bs6BF1N4zG9HQy5IHQ1zMf4dUDIgaAraT7Grw9CKgQO83Vq6vNOXca7peZjvMw2iG0CV4NCJKMNigLAeb4uxfrlct+M9MtvgRgIXKlvhnSOApeTfrSdUeBIv+0WcKTfdgs40m+7BRwfl20BAADEzQ3qX/cYmNoDaAAaAJXUxeUeAKwaf3G5311dH1RB0GNdGfOvrg9fj30IPt7fAGDrde+b70MwHCMZAgAolPopDW0gFQJ2gAWzPlaS9wIaoELq5yCQ1AYAsHDWp0IgbS8AgIqp17AXsAMUnPW5I4EGMJB6qXsBAFSY9Zr2AgBonHppe4HD+P3q5q+5F/Sk/iDqZ2q9F/RWjW8966XuBT2pl6sWe0FP6mXq398/TcZAT+plmt/qbKAn9fZSbwIAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGABSbxQAUm8YAFJvFABSbxgAUm8UAFJvGIBzqR8+6JDWgsVC6psC8PH+9g2Cc8aPj2kFgqXUNx8BAwRLjKkJgrXUi7kO8Pj0PPncw/3dN5NKQ2A19astgTHGj4/xQSgJgeXU+3ISzT93fMz+MGc85jcEYIn5S183lXrMbzQC/PRPmRj6RxSh/4X7+PT8NQ5SRwGzXkgDxJh/7uukXhEAc+mfMzn0vP8+c7sAs15wA8QmPLcJSL2S6wClxaw3DAB1bxQAUm8YAFKvdAkMnefnHIf5ggHwzRn/YifG3NDz/vtgvuIGmIMgtiGQ8B3Avw/g4f4ueEEo1mzSv4EGCI2Cmq9DAgAYpzXVzPHxpF/haeD4lrDB1JQ7gjBf+XWA0H2BKW2A+coB8E1MuUEU4zcEQAoIGL9hADDZ6GkgAgAEAAgAEAAgAEAAgAAAAQASCMDt8abzH3OXji6N/Rr7SQMgAECJADAGdNZ/NgBTcwPp0jkfXU26kOz0RwFAC2w3/dlLIC2wjfRHAxCiCAjkmx/T3tENwCjYVvUXuQ5AC+it/kHJqX45vX6Gvl7yL3uhZcantHVyA0y9OW2gz/ysBphrAtpgvbrP2dMWLXbnIACEtnM+d0kvstnPgQAM9Za7pWdnxU7tYiBA65zqNQEAEHQZXw0AQNBhfHUAAEKm4QghhBBCCO3+A32Ea3EtBYpaAAAAAElFTkSuQmCC" alt=""><span>كبوستة</span></button>
-    </div>
+
     <div class="product-search-help" role="note" aria-label="طريقة البحث">
-      <strong>طريقة البحث:</strong> اكتب <b>46</b> للبحث عن مقاس <b>4×6</b>، أو اكتب <b>كود 46</b> للبحث برقم الصنف نفسه. ويمكنك البحث بالاسم باستخدام زر <b>حروف</b>.
+      <strong>طريقة البحث:</strong> اكتب <b>46</b> للبحث عن مقاس <b>4×6</b>، أو اكتب <b>كود 46</b> للبحث برقم الصنف نفسه. ويمكنك البحث بالاسم باستخدام زر <b>بحث بالاسم</b>.
     </div>
-    <div class="search-box product-search-box" style="position:relative; margin-top:10px;">
+    <div class="search-mode-row">
+      <button type="button" id="searchKeyboardToggle" class="search-keyboard-toggle" onclick="toggleProductSearchKeyboard()" aria-label="التبديل إلى بحث بالاسم" title="التبديل إلى بحث بالاسم">بحث بالاسم</button>
+    </div>
+    <div class="search-box product-search-box" style="position:relative; margin-top:0;">
       <input type="text" id="searchNameInput" inputmode="numeric" enterkeyhint="search" placeholder="ابحث برقم الصنف أو اسمه أو المقاس..." autocomplete="off" oninput="renderItems()" aria-label="البحث برقم الصنف أو اسمه أو المقاس">
-      <button type="button" id="searchKeyboardToggle" class="search-keyboard-toggle" onclick="toggleProductSearchKeyboard()" aria-label="التبديل إلى لوحة الحروف" title="التبديل إلى لوحة الحروف">حروف</button>
       <div id="searchResults" class="search-results" hidden></div>
     </div>
-    <div class="items-toolbar">
-      <button type="button" class="admin-btn" onclick="toggleFullItemsList()">📋 قائمة الأصناف</button>
-      <span id="itemsCount" style="font-size:.8rem;color:var(--muted);font-weight:700;">عرض الأصناف</span>
-    </div>
     <div id="fullItemsPanel" class="full-items-panel" hidden>
-      <div class="search-box" style="margin:8px 0;">
-        <select id="categoryFilter" onchange="renderItems()"><option value="">كل الأقسام (388)</option><option value="أخرى">أخرى</option><option value="(H) كمر">(H) كمر</option><option value="اكرامية">اكرامية</option><option value="ترمسيون">ترمسيون</option><option value="خوصة">خوصة</option><option value="درجة تانية">درجة تانية</option><option value="رايش">رايش</option><option value="زاوية">زاوية</option><option value="سيخ مبروم">سيخ مبروم</option><option value="شبك اخضر">شبك اخضر</option><option value="شمبر">شمبر</option><option value="صاج ايكون">صاج ايكون</option><option value="صاج بانل ( ساندوتش )">صاج بانل ( ساندوتش )</option><option value="صاج بقلاوة">صاج بقلاوة</option><option value="صاج تربيع">صاج تربيع</option><option value="صاج خرسانة">صاج خرسانة</option><option value="صاج ساخن">صاج ساخن</option><option value="صاج صنيبر">صاج صنيبر</option><option value="علب">علب</option><option value="كبوستة">كبوستة</option><option value="كبوستة تركى">كبوستة تركى</option><option value="كبوسته">كبوسته</option><option value="كمر سجال">كمر سجال</option><option value="كمر مجرى">كمر مجرى</option><option value="لوح">لوح</option><option value="ماسورة">ماسورة</option><option value="نقل">نقل</option></select>
-      </div>
       <div class="items-list" id="itemsList"><div style="text-align:center;color:var(--muted);padding:12px;">اضغط قائمة الأصناف لعرض الأصناف</div></div>
     </div>
       <div class="cart-toolbar" id="cartToolbar" hidden>
@@ -1577,11 +1578,9 @@
       <div id="quantityItemName" style="font-weight:800;margin:10px 0;"></div>
       <div class="multi-qty-note">يمكن تسجيل أكثر من وحدة للصنف نفسه، مثل: 10 عدد + 1 طرد.</div>
       <div class="multi-qty-grid" id="newItemQuantities">
-        <label class="multi-qty-field">عدد<input id="newQtyCount" type="number" min="0" step="any" value="1" inputmode="decimal"></label>
-        <label class="multi-qty-field">طرد<input id="newQtyBundle" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
-        <label class="multi-qty-field">طن<input id="newQtyTon" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
-        <label class="multi-qty-field">كجم<input id="newQtyKg" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
-        <label class="multi-qty-field">لوح<input id="newQtyPlate" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
+        <label class="multi-qty-field">عدد<input id="newQtyCount" type="text" inputmode="decimal" autocomplete="off" value="1" onfocus="this.select()" aria-label="الكمية بالعدد"></label>
+        <label class="multi-qty-field">طرد<input id="newQtyBundle" type="text" inputmode="decimal" autocomplete="off" value="0" onfocus="this.select()" aria-label="الكمية بالطرد"></label>
+        <label class="multi-qty-field">طن<input id="newQtyTon" type="text" inputmode="decimal" autocomplete="off" value="0" onfocus="this.select()" aria-label="الكمية بالطن"></label>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-start;margin-top:12px;"><button type="button" class="btn-add" onclick="confirmAddToCart()">إضافة</button><button type="button" class="btn-remove" onclick="closeQuantityModal()">إلغاء</button></div>
     </div>
@@ -2000,11 +1999,19 @@
     if (!sharedItemsLoaded) syncFromGoogleSheet(true);
   }
 
-  const CART_UNITS = ["عدد", "طرد", "طن", "كجم", "لوح"];
+  const CART_UNITS = ["عدد", "طرد", "طن"];
   const CART_UNIT_INPUTS = {
-    "عدد": "newQtyCount", "طرد": "newQtyBundle", "طن": "newQtyTon",
-    "كجم": "newQtyKg", "لوح": "newQtyPlate"
+    "عدد": "newQtyCount", "طرد": "newQtyBundle", "طن": "newQtyTon"
   };
+
+  function parseQuantityNumber(raw) {
+    const normalized = String(raw ?? "").trim()
+      .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[٫,]/g, ".")
+      .replace(/٬/g, "");
+    return Number(normalized);
+  }
 
   function normalizeArabicCategory(value) {
     return String(value || "").toLowerCase()
@@ -2187,7 +2194,15 @@
     const panel = document.getElementById("fullItemsPanel");
     if (!panel) return;
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) renderItems();
+    const button = document.getElementById("toggleFullItemsBtn");
+    if (button) button.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      activeQuickFilterTerm = "";
+      const searchInput = document.getElementById("searchNameInput");
+      if (searchInput) searchInput.value = "";
+      document.getElementById("searchResults")?.setAttribute("hidden", "");
+      renderItems();
+    }
   }
 
   function renderItems() {
@@ -2291,6 +2306,12 @@
       alert("احفظ تعديلات القائمة أولاً قبل إضافة صنف جديد.");
       return;
     }
+    const openedItemsPanel = document.getElementById("fullItemsPanel");
+    if (openedItemsPanel && !openedItemsPanel.hidden) {
+      openedItemsPanel.hidden = true;
+      const listButton = document.getElementById("toggleFullItemsBtn");
+      if (listButton) listButton.setAttribute("aria-expanded", "false");
+    }
     const item = items.find(i => Number(i.code) === Number(code));
     if (!item) return;
     pendingCartItemCode = item.code;
@@ -2316,7 +2337,7 @@
       const input = document.getElementById(CART_UNIT_INPUTS[unit]);
       const raw = String(input?.value ?? "").trim();
       if (!raw) continue;
-      const value = Number(raw);
+      const value = parseQuantityNumber(raw);
       if (!Number.isFinite(value) || value < 0) {
         throw new Error("أدخل كمية صحيحة في خانة " + unit);
       }
@@ -2338,15 +2359,15 @@
     // Compatibility with cart entries created by the previous single-unit version.
     if (item && item.qty !== undefined) {
       const value = Number(item.qty);
-      const unit = CART_UNITS.includes(item.unit) ? item.unit : "عدد";
-      if (Number.isFinite(value) && value > 0) quantities[unit] = value;
+      const unit = CART_UNITS.includes(item.unit) ? item.unit : (["كجم", "لوح"].includes(item.unit) ? null : "عدد");
+      if (unit && Number.isFinite(value) && value > 0) quantities[unit] = value;
     }
     return quantities;
   }
 
   function formatCartQuantities(item) {
     const quantities = getCartQuantities(item);
-    return ["طرد", "عدد", "طن", "كجم", "لوح"].filter(unit => quantities[unit] > 0)
+    return ["عدد", "طرد", "طن"].filter(unit => quantities[unit] > 0)
       .map(unit => `${quantities[unit]} ${unit}`).join(" + ");
   }
 
@@ -2394,7 +2415,7 @@
         const input = row.querySelector(`[data-cart-unit="${unit}"]`);
         const raw = String(input?.value ?? "").trim();
         if (!raw) continue;
-        const value = Number(raw);
+        const value = parseQuantityNumber(raw);
         if (!Number.isFinite(value) || value < 0) {
           alert("أدخل كمية صحيحة للصنف: " + cart[index].name);
           input?.focus();
@@ -2429,7 +2450,7 @@
           const input = row.querySelector(`[data-cart-unit="${unit}"]`);
           const raw = String(input?.value ?? "").trim();
           if (!raw) continue;
-          const value = Number(raw);
+          const value = parseQuantityNumber(raw);
           if (!Number.isFinite(value) || value < 0) { invalid = true; break; }
           if (value > 0) quantities[unit] = value;
         }
@@ -2470,7 +2491,7 @@
       if (cartEditMode) {
         const fields = CART_UNITS.map(unit => `
           <label class="cart-edit-field">${unit}
-            <input type="number" min="0" step="any" inputmode="decimal" data-cart-unit="${unit}" value="${quantities[unit] ?? ""}" placeholder="0" aria-label="كمية ${unit} للصنف ${escapeHtml(item.name)}">
+            <input type="text" inputmode="decimal" autocomplete="off" data-cart-unit="${unit}" value="${quantities[unit] ?? ""}" placeholder="0" onfocus="this.select()" aria-label="كمية ${unit} للصنف ${escapeHtml(item.name)}">
           </label>`).join("");
         return `
           <div class="sel-row sel-row-editable sel-row-editing" data-cart-index="${index}">
@@ -2751,7 +2772,7 @@
     }
 
     const msgText = [
-      "أرسل لكم طلب أوردر من تطبيق الأصيل والفرج ستيل.",
+      "السلام عليكم، أرسل لكم طلب أوردر من تطبيق الأصيل والفرج ستيل.",
       buildWhatsAppMessage()
     ].filter(Boolean).join("\n");
     // نص مرافق للصورة عند المشاركة من الهاتف.
@@ -3940,8 +3961,9 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
 
   document.addEventListener("click", function(event) {
     const box = document.querySelector(".product-search-box");
+    const modeRow = document.querySelector(".search-mode-row");
     const results = document.getElementById("searchResults");
-    if (box && results && !box.contains(event.target)) results.hidden = true;
+    if (box && results && !box.contains(event.target) && !(modeRow && modeRow.contains(event.target))) results.hidden = true;
   });
 
   // Start with the numeric keypad, while allowing an explicit switch to letters.
@@ -3955,9 +3977,9 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
     input.setAttribute("inputmode", nextMode);
 
     if (button) {
-      button.textContent = switchToLetters ? "بحث بالارقام" : "بحث بالحروف";
-      button.setAttribute("aria-label", switchToLetters ? "التبديل إلى لوحة الأرقام" : "التبديل إلى لوحة الحروف");
-      button.title = switchToLetters ? "التبديل إلى لوحة الأرقام" : "التبديل إلى لوحة الحروف";
+      button.textContent = switchToLetters ? "بحث بالمقاس" : "بحث بالاسم";
+      button.setAttribute("aria-label", switchToLetters ? "التبديل إلى بحث بالمقاس" : "التبديل إلى بحث بالاسم");
+      button.title = switchToLetters ? "التبديل إلى بحث بالمقاس" : "التبديل إلى بحث بالاسم";
     }
 
     input.focus();
