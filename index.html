@@ -2802,7 +2802,7 @@
     return true;
   }
 
-  async function sendInvoiceAsImage() {
+  function sendInvoiceAsImage() {
     const sendBtn = document.getElementById("sendBtn");
     const noteEl = document.getElementById("statusNote");
     if (!Array.isArray(cart) || cart.length === 0) {
@@ -2815,44 +2815,26 @@
       alert("من فضلك أضف رقم الواتساب الخاص بالشركة من إعدادات الإدارة أولاً.");
       return;
     }
-    const msgText = buildWhatsAppMessage();
-    const oldText = sendBtn ? sendBtn.innerHTML : "";
-    if (sendBtn) {
-      sendBtn.disabled = true;
-      sendBtn.style.opacity = "0.7";
-      sendBtn.innerHTML = "<span>⏳ جاري نسخ نص الطلب...</span>";
-    }
+
     try {
       syncInvoice();
-      let copied = false;
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try { await navigator.clipboard.writeText(msgText); copied = true; }
-        catch (clipboardError) { console.warn("Clipboard API unavailable; trying selection copy", clipboardError); }
+      const msgText = buildWhatsAppMessage();
+      if (!msgText || !msgText.trim()) throw new Error("تعذر تجهيز بنود الطلب.");
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.style.opacity = "0.7";
+        sendBtn.innerHTML = "<span>⏳ جاري فتح واتساب بالطلب...</span>";
       }
-      if (!copied) {
-        const helper = document.createElement("textarea");
-        helper.value = msgText;
-        helper.setAttribute("readonly", "");
-        helper.style.position = "fixed";
-        helper.style.opacity = "0";
-        helper.style.pointerEvents = "none";
-        helper.style.left = "-9999px";
-        document.body.appendChild(helper);
-        helper.focus();
-        helper.select();
-        helper.setSelectionRange(0, helper.value.length);
-        try { copied = document.execCommand("copy"); } catch (copyError) { console.warn(copyError); }
-        helper.remove();
-      }
-      if (!copied) throw new Error("لم يتمكن الهاتف من نسخ النص. اسمح للتطبيق بالوصول إلى الحافظة ثم حاول مرة أخرى.");
       if (noteEl) {
         noteEl.style.display = "block";
-        noteEl.textContent = "تم نسخ الطلب بالكامل كنص. الصقه في محادثة واتساب واضغط إرسال.";
+        noteEl.textContent = "تم تجهيز الأصناف والكميات وبيانات العميل. افتح محادثة الشركة واضغط إرسال داخل واتساب.";
       }
-      openWhatsAppChatDirect(targetPhone, "");
+      // Open the company's saved WhatsApp number with the complete order prefilled.
+      // WhatsApp requires the user to confirm by pressing Send in the chat.
+      openWhatsAppChatDirect(targetPhone, msgText);
     } catch (error) {
-      console.error("sendInvoiceAsImage text-only error:", error);
-      const message = error && error.message ? error.message : "خطأ غير معروف";
+      console.error("sendInvoiceAsImage error:", error);
+      const message = error && error.message ? error.message : "تعذر تجهيز الطلب.";
       if (noteEl) {
         noteEl.style.display = "block";
         noteEl.textContent = message;
@@ -2863,7 +2845,7 @@
       if (sendBtn) {
         sendBtn.disabled = false;
         sendBtn.style.opacity = "";
-        sendBtn.innerHTML = oldText;
+        sendBtn.innerHTML = "إرسال الطلب";
       }
     }
   }
