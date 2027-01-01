@@ -4018,4 +4018,72 @@ document.getElementById("headerCompanyName").addEventListener("click", function(
     input.focus();
   };
 </script>
+
+<style>
+#mandatory-client-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.96);font-family:inherit}
+#mandatory-client-gate[hidden]{display:none!important}
+#mandatory-client-gate .gate-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:right}
+#mandatory-client-gate h2{margin:0 0 8px;color:#0f172a;font-size:1.35rem}
+#mandatory-client-gate p{margin:0 0 18px;color:#475569;line-height:1.7;font-size:.92rem}
+#mandatory-client-gate label{display:block;font-weight:800;margin:12px 0 6px;color:#334155}
+#mandatory-client-gate input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:1rem}
+#mandatory-client-gate button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+#mandatory-client-gate .gate-error{color:#b91c1c;font-size:.85rem;margin-top:8px;min-height:1.2em}
+</style>
+<div id="mandatory-client-gate" role="dialog" aria-modal="true" aria-labelledby="mandatory-client-title">
+  <div class="gate-card">
+    <h2 id="mandatory-client-title">أهلاً بك في الأصيل والفرج ستيل</h2>
+    <p>من فضلك سجّل اسمك ورقم موبايلك أولاً للانتقال إلى الصفحة الرئيسية. سيتم حفظ البيانات على هذا الجهاز ولن تحتاج لإدخالها كل مرة.</p>
+    <form id="mandatory-client-form">
+      <label for="mandatory-client-name">اسم العميل</label>
+      <input id="mandatory-client-name" type="text" autocomplete="name" maxlength="100" required placeholder="اكتب اسمك">
+      <label for="mandatory-client-phone">رقم الموبايل</label>
+      <input id="mandatory-client-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" required placeholder="01xxxxxxxxx">
+      <div id="mandatory-client-error" class="gate-error" role="alert"></div>
+      <button type="submit">تسجيل الدخول وفتح البرنامج</button>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  const KEY="aseel_saved_client_v1";
+  const digits=value=>String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9]/g,"");
+  function readSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
+  function valid(name,phone){return !!String(name||"").trim() && /^01[0125][0-9]{8}$/.test(digits(phone))}
+  function openGate(){
+    const gate=document.getElementById("mandatory-client-gate");
+    const saved=readSaved();
+    const name=String(saved.custName||"").trim();
+    const phone=digits(saved.custPhone);
+    if(valid(name,phone)){gate.hidden=true;return}
+    gate.hidden=false;
+    document.getElementById("mandatory-client-name").focus();
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    const saved=readSaved();
+    document.getElementById("mandatory-client-name").value=String(saved.custName||"");
+    document.getElementById("mandatory-client-phone").value=digits(saved.custPhone).slice(0,11);
+    openGate();
+    document.getElementById("mandatory-client-form").addEventListener("submit",function(event){
+      event.preventDefault();
+      const name=document.getElementById("mandatory-client-name").value.trim();
+      const phone=digits(document.getElementById("mandatory-client-phone").value);
+      const error=document.getElementById("mandatory-client-error");
+      if(!name){error.textContent="اكتب اسم العميل.";return}
+      if(!/^01[0125][0-9]{8}$/.test(phone)){error.textContent="أدخل رقم موبايل مصري صحيح مكوّن من 11 رقمًا.";return}
+      const data=readSaved();
+      data.custName=name;data.custPhone=phone;
+      try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){error.textContent="تعذر حفظ البيانات على الجهاز. تحقق من مساحة التخزين.";return}
+      const nameField=document.getElementById("custName");
+      const phoneField=document.getElementById("custPhone");
+      if(nameField)nameField.value=name;
+      if(phoneField)phoneField.value=phone;
+      const gate=document.getElementById("mandatory-client-gate");
+      gate.hidden=true;
+      if(typeof window.syncInvoice==="function")window.syncInvoice();
+    });
+  });
+})();
+</script>
+
 </body></html>
