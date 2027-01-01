@@ -2840,28 +2840,13 @@
         }
       }
 
-      // على الموبايل: افتح قائمة المشاركة الأصلية أولاً، بالصورة ونص الطلب معاً.
-      // يختار العميل WhatsApp ثم محادثة رقم الشركة؛ لا يحتاج إلى نسخ أو لصق.
-      if (isMobileDevice && navigator.share && typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: "فاتورة أوردر - الأصيل والفرج ستيل",
-            text: shareText
-          });
-          if (noteEl) {
-            noteEl.textContent = `اختر WhatsApp من قائمة المشاركة، ثم اختر محادثة رقم الشركة ${targetPhone}. الصورة وبيانات الطلب مرفقتان معاً.`;
-          }
-          return;
-        } catch (shareError) {
-          if (shareError && shareError.name === "AbortError") {
-            if (noteEl) noteEl.textContent = "تم إلغاء المشاركة.";
-            return;
-          }
-          console.warn("Native file sharing unavailable:", shareError);
-        }
+      // Web link: open the company's WhatsApp chat with the order text ready.
+      // Invoice image sharing is handled only by the native Android app above.
+      openWhatsAppChatDirect(targetPhone, msgText);
+      if (noteEl) {
+        noteEl.textContent = "تم فتح WhatsApp على رقم الشركة وبيانات الطلب جاهزة. اضغط إرسال.";
       }
+      return;
 
       // على الكمبيوتر فقط: نسخ الصورة والنص معاً للحافظة.
       let copiedToClipboard = false;
