@@ -6,7 +6,12 @@ name: Build Android APK
     branches:
       - main
       - master
+      - fix/android-invoice-image-sharing
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - master
 
 jobs:
   build:
@@ -42,6 +47,21 @@ jobs:
             --exclude='capacitor.config.json' \
             --exclude='vercel.json' \
             ./ www/
+
+      - name: Build native sharing bundle
+        run: |
+          npm run build:native-share
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("www/index.html")
+          html = page.read_text(encoding="utf-8")
+          tag = '<script src="./native-share.bundle.js"></script>'
+          if tag not in html:
+              if "</head>" not in html:
+                  raise SystemExit("Could not find </head> in www/index.html")
+              html = html.replace("</head>", f"  {tag}\n</head>", 1)
+              page.write_text(html, encoding="utf-8")
+          PY
 
       - name: Add Android platform
         run: npx cap add android

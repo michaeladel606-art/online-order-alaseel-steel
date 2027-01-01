@@ -2815,28 +2815,38 @@
 
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
-      // على الموبايل: افتح قائمة المشاركة الأصلية أولاً، بالصورة ونص الطلب معاً.
-      // يختار العميل WhatsApp ثم محادثة رقم الشركة؛ لا يحتاج إلى نسخ أو لصق.
-      if (isMobileDevice && navigator.share && typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [file] })) {
+      // Native Capacitor Android: use the Android share sheet with a real cached PNG file.
+      const isCapacitorNative = !!(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+      );
+      if (isCapacitorNative) {
+        if (typeof window.shareInvoiceNative !== "function") {
+          throw new Error("تعذر تحميل خدمة مشاركة صورة الفاتورة داخل التطبيق. يرجى تحديث نسخة التطبيق.");
+        }
         try {
-          await navigator.share({
-            files: [file],
-            title: "فاتورة أوردر - الأصيل والفرج ستيل",
-            text: shareText
-          });
+          await window.shareInvoiceNative(blob, shareText + "\n\nرقم الشركة: " + targetPhone);
           if (noteEl) {
-            noteEl.textContent = `اختر WhatsApp من قائمة المشاركة، ثم اختر محادثة رقم الشركة ${targetPhone}. الصورة وبيانات الطلب مرفقتان معاً.`;
+            noteEl.textContent = "تم فتح قائمة المشاركة بصورة الفاتورة وبيانات الطلب. اختر WhatsApp ثم اختر محادثة الشركة.";
           }
           return;
-        } catch (shareError) {
-          if (shareError && shareError.name === "AbortError") {
+        } catch (nativeShareError) {
+          if (nativeShareError && nativeShareError.name === "AbortError") {
             if (noteEl) noteEl.textContent = "تم إلغاء المشاركة.";
             return;
           }
-          console.warn("Native file sharing unavailable:", shareError);
+          throw nativeShareError;
         }
       }
+
+      // Web link: open the company's WhatsApp chat with the order text ready.
+      // Invoice image sharing is handled only by the native Android app above.
+      openWhatsAppChatDirect(targetPhone, msgText);
+      if (noteEl) {
+        noteEl.textContent = "تم فتح WhatsApp على رقم الشركة وبيانات الطلب جاهزة. اضغط إرسال.";
+      }
+      return;
 
       // على الكمبيوتر فقط: نسخ الصورة والنص معاً للحافظة.
       let copiedToClipboard = false;
