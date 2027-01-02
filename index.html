@@ -2667,56 +2667,74 @@
   }
 
   function normalizeMapUrl(rawVal) {
-    const val = (rawVal || "").trim();
+    const val = String(rawVal || "").trim();
     if (!val) return "";
-    if (/^https?:\/\//i.test(val)) return val;
-    const coordMatch = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-    if (coordMatch) {
-      return `https://maps.google.com/?q=${coordMatch[1]},${coordMatch[2]}`;
+    // Keep valid map links unchanged.
+    if (/^https?:\/\//i.test(val)) {
+      try {
+        const parsed = new URL(val);
+        if (parsed.hostname && parsed.hostname.includes(".")) return parsed.toString();
+      } catch (_) {}
     }
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val)}`;
+    // Recover coordinates even if a pasted Maps URL was damaged by text formatting.
+    const coordinateMatches = val.match(/-?\d{1,3}\.\d{3,}/g) || [];
+    if (coordinateMatches.length >= 2) {
+      const lat = coordinateMatches[coordinateMatches.length - 2];
+      const lng = coordinateMatches[coordinateMatches.length - 1];
+      return "https://maps.google.com/?q=" + lat + "," + lng;
+    }
+    const coordMatch = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (coordMatch) return "https://maps.google.com/?q=" + coordMatch[1] + "," + coordMatch[2];
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(val);
   }
 
   function buildWhatsAppMessage(orderItems) {
     const itemsForMessage = Array.isArray(orderItems) ? orderItems : [];
-    const clean = value => String(value ?? "").replace(/[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]/g, "").trim();
+    const clean = value => String(value ?? "")
+      .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+      .replace(/[\r\n]+/g, " ")
+      .trim();
     const lines = [
-      "طلب أوردر من شركة الأصيل والفرج ستيل",
-      "━━━━━━━━━━━━━━━━",
-      "الأصناف المطلوبة:"
+      "طلب أوردر من شركة الأصيل",
+      "------------------------------"
     ];
 
-    itemsForMessage.forEach(item => {
-      const itemName = clean(item?.name || item?.itemName || "صنف");
-      const quantities = clean(formatCartQuantities(item) || "الكمية غير محددة");
-      lines.push("• " + itemName + " | الكمية: " + quantities);
-    });
-
     if (!itemsForMessage.length) {
-      throw new Error("لم يتم العثور على بنود الطلب. ارجع لقائمة الأصناف وتأكد أن البنود ما زالت مضافة.");
+      throw new Error("لم يتم العثور على بنود الطلب. أضف الأصناف أولاً.");
     }
 
-    lines.push("━━━━━━━━━━━━━━━━", "بيانات العميل:");
+    itemsForMessage.forEach((item, index) => {
+      let itemName = clean(item?.name || item?.itemName || item?.title || item?.description || "");
+      // Remove empty brackets and empty measurement slots from incomplete catalogue labels.
+      itemName = itemName.replace(/[（(]\s*[）)]/g, "");
+      itemName = itemName.split("/").map(part => part.trim())
+        .filter(part => part && !/^(سم|مم|م|متر)$/i.test(part))
+        .join(" / ").replace(/\s+/g, " ").trim();
+      if (!itemName) itemName = "صنف " + (item?.code ?? (index + 1));
+
+      const quantities = getCartQuantities(item);
+      const quantityParts = [];
+      const count = Number(quantities["عدد"]);
+      const bundles = Number(quantities["طرد"]);
+      const tons = Number(quantities["طن"]);
+      if (Number.isFinite(count) && count > 0) quantityParts.push("عدد " + count);
+      if (Number.isFinite(bundles) && bundles > 0) quantityParts.push(bundles + " طرد");
+      if (Number.isFinite(tons) && tons > 0) quantityParts.push(tons + " طن");
+      lines.push((index + 1) + "- " + itemName);
+      lines.push(quantityParts.join(" / "));
+    });
+
     const value = id => clean(document.getElementById(id)?.value || "");
     const customerName = value("custName");
     const customerPhone = getCustomerPhoneDigits(value("custPhone"));
-    const extraPhone = getCustomerPhoneDigits(value("custCode"));
-    const workshop = value("workshopName");
-    const address = value("custAddress");
-    const schedule = value("loadSchedule");
     const rawMap = value("custMapLocation");
-    const mapUrl = clean(normalizeMapUrl(rawMap));
-    const orderDate = value("invDate");
+    const mapUrl = normalizeMapUrl(rawMap);
 
-    if (customerName) lines.push("اسم العميل: " + customerName);
-    if (customerPhone) lines.push("رقم الموبايل: " + customerPhone);
-    if (extraPhone) lines.push("رقم إضافي: " + extraPhone);
-    if (workshop) lines.push("اسم الورشة: " + workshop);
-    if (address) lines.push("العنوان: " + address);
-    if (schedule) lines.push("موعد التحميل: " + schedule);
-    if (orderDate) lines.push("تاريخ الطلب: " + orderDate);
-    if (mapUrl) lines.push("موقع العميل:", mapUrl);
-    return lines.join("\\n");
+    lines.push("---------------- بيانات العميل ----------------");
+    lines.push("الاسم / " + customerName);
+    lines.push("الموبايل / " + customerPhone);
+    lines.push("اللوكيشن / " + mapUrl);
+    return lines.join("\n");
   }
 
   function getSavedWhatsAppNumber() {
