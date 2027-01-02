@@ -2725,15 +2725,23 @@
     });
 
     const value = id => clean(document.getElementById(id)?.value || "");
-    const customerName = value("custName");
-    const customerPhone = getCustomerPhoneDigits(value("custPhone"));
-    const rawMap = value("custMapLocation");
-    const mapUrl = normalizeMapUrl(rawMap);
+    const customerFields = [
+      ["الاسم", value("custName")],
+      ["الموبايل", getCustomerPhoneDigits(value("custPhone"))],
+      ["موبايل آخر", getCustomerPhoneDigits(value("custCode"))],
+      ["الشركة / المصنع / الورشة", value("workshopName")],
+      ["العنوان", value("custAddress")],
+      ["ميعاد التحميل", value("loadSchedule")],
+      ["التاريخ", value("invDate")],
+      ["اللوكيشن", normalizeMapUrl(value("custMapLocation"))]
+    ];
 
-    lines.push("---------------- بيانات العميل ----------------");
-    lines.push("الاسم / " + customerName);
-    lines.push("الموبايل / " + customerPhone);
-    lines.push("اللوكيشن / " + mapUrl);
+    // Include only fields that actually contain customer data; never send empty labels.
+    const populatedFields = customerFields.filter(([, fieldValue]) => String(fieldValue || "").trim());
+    if (populatedFields.length) {
+      lines.push("---------------- بيانات العميل ----------------");
+      populatedFields.forEach(([label, fieldValue]) => lines.push(label + " / " + fieldValue));
+    }
     return lines.join("\n");
   }
 
