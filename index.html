@@ -2013,6 +2013,32 @@
   let config = { ...DEFAULT_CONFIG };
   let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
   let cart = [];
+  const CART_STORAGE_KEY = "aseel_order_cart_v1";
+  let cartRestoredFromStorage = false;
+
+  function restoreSavedCart() {
+    if (cartRestoredFromStorage) return;
+    cartRestoredFromStorage = true;
+    try {
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved)) return;
+      cart = saved.filter(item => item && item.name && (item.code !== undefined || item.code !== null))
+        .map(item => ({ code: item.code, name: String(item.name), quantities: getCartQuantities(item) }))
+        .filter(item => Object.keys(item.quantities).length > 0);
+    } catch (error) {
+      console.warn("تعذر استعادة قائمة الطلب المحفوظة:", error);
+    }
+  }
+
+  function saveCartToStorage() {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch (error) {
+      console.warn("تعذر حفظ قائمة الطلب على الجهاز:", error);
+    }
+  }
 
   function init() {
     const now = new Date();
@@ -2027,6 +2053,7 @@
 
     populateCategories();
     renderItems();
+    restoreSavedCart();
     renderCart();
     syncInvoice();
     if (!sharedItemsLoaded) syncFromGoogleSheet(true);
@@ -2504,6 +2531,7 @@
   }
 
   function renderCart() {
+    saveCartToStorage();
     const container = document.getElementById("cartContainer");
     const toolbar = document.getElementById("cartToolbar");
     const editButton = document.getElementById("cartEditAllBtn");
